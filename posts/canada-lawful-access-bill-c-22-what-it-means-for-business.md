@@ -4,6 +4,8 @@ date: 2026-11-29
 tags: [Privacy, Governance & Risk]
 summary: Bill C-22 is nearly through the Senate. A plain-English guide to what it lets police and CSIS ask for, which businesses it reaches, what senators changed, and the controls to put in place now.
 draft: false
+cover: canada-lawful-access-bill-c-22-cover
+cover_alt: "Title card: Bill C-22, who can ask for your data, and how fast"
 ---
 
 Bill C-22, the *Lawful Access Act, 2026*, is close to becoming law. The House of Commons passed it on 18 June 2026. A Senate committee reported it back with amendments on 26 November, and as of 29 November it sits at report stage in the Senate, with a final Senate vote expected before the Senate rises in December. If senators change the text, the House must then accept those changes before the bill can receive Royal Assent.
