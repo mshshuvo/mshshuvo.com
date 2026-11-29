@@ -1,12 +1,12 @@
 ---
 title: "Canada's Lawful Access Bill (C-22): What It Means for Businesses That Hold Canadians' Data"
-date: 2026-11-28
+date: 2026-11-29
 tags: [Privacy, Governance & Risk]
 summary: Bill C-22 is nearly through the Senate. A plain-English guide to what it lets police and CSIS ask for, which businesses it reaches, what senators changed, and the controls to put in place now.
-draft: true
+draft: false
 ---
 
-Bill C-22, the *Lawful Access Act, 2026*, is close to becoming law. The House of Commons passed it on 18 June 2026. A Senate committee reported it back with amendments on 26 November, and the full Senate is expected to vote before it rises in December. If senators change the text, the House must then accept those changes before the bill can receive Royal Assent.
+Bill C-22, the *Lawful Access Act, 2026*, is close to becoming law. The House of Commons passed it on 18 June 2026. A Senate committee reported it back with amendments on 26 November, and as of 29 November it sits at report stage in the Senate, with a final Senate vote expected before the Senate rises in December. If senators change the text, the House must then accept those changes before the bill can receive Royal Assent.
 
 Most coverage has focused on encryption and on whether big platforms will leave Canada. This post looks at a quieter question: **what does C-22 mean for an ordinary Canadian business that holds customer data, and what should you do about it?**
 
