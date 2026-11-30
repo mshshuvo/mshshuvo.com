@@ -441,7 +441,7 @@ const TKP = (() => {
         org: "northgate.example",
         text: [
           `Received: from BN8PR11MB3601.namprd11.prod.outlook.com (2603:10b6:408:8c::14) by SJ0PR11MB5040.namprd11.prod.outlook.com with HTTPS; ${t(1)}`,
-          `Received: from mail.rnicrosoft-security.example (203.0.113.45) by BN8PR11MB3601.mail.protection.outlook.com (10.167.242.90) with Microsoft SMTP Server id 15.20.7633.4; ${t(0)}`,
+          `Received: from mail.rnicrosoft-security.example (203.0.113.45) by BN8PR11MB3601.mail.protection.outlook.com (203.0.113.90) with Microsoft SMTP Server id 15.20.7633.4; ${t(0)}`,
           "Authentication-Results: spf=softfail (sender IP is 203.0.113.45) smtp.mailfrom=rnicrosoft-security.example; dkim=none (message not signed) header.d=none;dmarc=fail action=quarantine header.from=rnicrosoft-security.example;compauth=fail reason=001",
           "Received-SPF: SoftFail (protection.outlook.com: domain of transitioning rnicrosoft-security.example discourages use of 203.0.113.45 as permitted sender)",
           "X-Forefront-Antispam-Report: CIP:203.0.113.45;CTRY:;LANG:en;SCL:5;SRV:;IPV:NLI;SFV:SPM;CAT:SPM;SFS:(13230040);DIR:INB;",
