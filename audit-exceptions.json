@@ -1,0 +1,14 @@
+[
+  {
+    "advisory": "GHSA-ghv9-86vm-4v8m",
+    "package": "cross-spawn",
+    "reason": "Windows-only command injection in a dev/CI tool (eslint) that runs on Linux; the only fix (7.1.x, 28 Nov 2026) is newer than our two-week rule for dependencies",
+    "until": "2026-12-13"
+  },
+  {
+    "advisory": "GHSA-m6qr-m48x-3xhh",
+    "package": "cross-spawn",
+    "reason": "Same as above: Windows-only argument injection; fix released 28 Nov 2026",
+    "until": "2026-12-13"
+  }
+]
