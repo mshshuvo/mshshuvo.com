@@ -1,0 +1,119 @@
+<div class="tk" id="tk-breach">
+  <noscript><p class="tk-card">This tool needs JavaScript. It runs entirely in your browser and sends nothing anywhere.</p></noscript>
+
+  <p class="tk-msg bn-legal"><b>Not legal advice.</b> This tool gives an indicative answer to help you organise a response.
+    Privacy laws turn on facts and judgement: confirm with your privacy officer or counsel before deciding not to notify.</p>
+
+  <form id="bn-form" class="bn-form" autocomplete="off">
+    <section class="tk-card">
+      <div class="tk-card__head"><div><h2>1. The incident</h2><p class="tk-sub">When you found out, and who you are.</p></div></div>
+      <div class="tk-form">
+        <label class="tk-half">When you became aware of the breach
+          <input type="datetime-local" id="bn-aware" required></label>
+        <label class="tk-half">Number of people affected (estimate)
+          <input type="number" id="bn-people" min="0" max="1000000000" step="1" inputmode="numeric" placeholder="e.g. 250"></label>
+        <label class="tk-wide">Your organisation
+          <select id="bn-org"></select></label>
+      </div>
+      <fieldset class="bn-fieldset">
+        <legend>Where do the affected people live? <span class="tk-muted">Select all that apply.</span></legend>
+        <div class="bn-checks" id="bn-regions"></div>
+      </fieldset>
+      <div class="bn-checks bn-checks--stack">
+        <label class="bn-check"><input type="checkbox" id="bn-cross"> The information moves across provincial or national borders (for example a national business, or cloud storage outside the province)</label>
+        <label class="bn-check"><input type="checkbox" id="bn-vulnerable"> Vulnerable people are affected (for example children, seniors or patients)</label>
+        <label class="bn-check"><input type="checkbox" id="bn-processor"> We hold this data on behalf of another organisation (we are their service provider or processor)</label>
+      </div>
+      <div id="bn-eu" class="bn-sub" hidden>
+        <label class="bn-check"><input type="checkbox" id="bn-eutarget"> We are established in the EU, or we offer goods or services to, or monitor, people in the EU</label>
+      </div>
+    </section>
+
+    <section class="tk-card">
+      <div class="tk-card__head"><div><h2>2. What was involved</h2><p class="tk-sub">Select every kind of personal information that was exposed.</p></div></div>
+      <div class="bn-checks" id="bn-data"></div>
+    </section>
+
+    <section class="tk-card">
+      <div class="tk-card__head"><div><h2>3. What happened</h2><p class="tk-sub">This drives how likely the information is to be misused.</p></div></div>
+      <div class="tk-form">
+        <label class="tk-wide">What happened
+          <select id="bn-event"></select></label>
+        <label class="tk-wide">Was the information encrypted?
+          <select id="bn-encrypted">
+            <option value="no">No, or not sure</option>
+            <option value="yes">Yes, strongly, and the key or password was not exposed</option>
+            <option value="keyrisk">Yes, but the key or password may also be exposed</option>
+          </select></label>
+      </div>
+      <div class="bn-checks bn-checks--stack">
+        <label class="bn-check"><input type="checkbox" id="bn-contained"> The information was recovered, or a trustworthy recipient confirmed in writing that it was deleted</label>
+        <label class="bn-check"><input type="checkbox" id="bn-misuse"> There is evidence the information has been misused (fraud, posting, extortion, phishing)</label>
+      </div>
+      <div id="bn-phipa" class="bn-sub" hidden>
+        <p><b>Ontario health custodians:</b> any of these also means notifying the IPC.</p>
+        <div class="bn-checks bn-checks--stack">
+          <label class="bn-check"><input type="checkbox" id="bn-ph-further"> After the first breach, the information was or will be further used or disclosed</label>
+          <label class="bn-check"><input type="checkbox" id="bn-ph-pattern"> It is part of a pattern of similar breaches</label>
+          <label class="bn-check"><input type="checkbox" id="bn-ph-college"> We must notify a regulated health professional's College about it (discipline, resignation, loss of privileges)</label>
+          <label class="bn-check"><input type="checkbox" id="bn-ph-collegeagent"> We would have to notify a College if the agent responsible were a College member</label>
+          <label class="bn-check"><input type="checkbox" id="bn-ph-multiple"> More than one custodian or agent was responsible</label>
+        </div>
+      </div>
+      <div class="tk-actions"><button type="button" class="tk-btn tk-btn--ghost" id="bn-reset">Start over</button></div>
+    </section>
+  </form>
+
+  <p class="tk-msg" id="bn-wait" role="status"></p>
+
+  <div id="bn-results" hidden>
+    <div class="tk-card tk-headline tk-verdict" id="bn-verdict" aria-live="polite">
+      <p id="bn-headline"></p><p class="tk-foot" id="bn-headfoot"></p>
+    </div>
+    <div class="tk-kpis" id="bn-kpis"></div>
+
+    <section class="tk-card">
+      <div class="tk-card__head"><div><h2>Your risk assessment</h2><p class="tk-sub">Why the tool reached this view. The decision is yours: record it either way.</p></div></div>
+      <div id="bn-why"></div>
+      <div class="tk-form bn-override">
+        <label class="tk-half">Canadian harm test (PIPEDA, Law 25, Alberta)
+          <select id="bn-ov-canada"><option value="">Use the suggestion</option><option value="true">Our assessment: met</option><option value="false">Our assessment: not met</option></select>
+          <span class="tk-muted" id="bn-ov-canada-sug"></span></label>
+        <label class="tk-half" id="bn-ov-gdpr-wrap">GDPR risk level
+          <select id="bn-ov-gdpr"><option value="">Use the suggestion</option><option value="unlikely">Unlikely to result in a risk</option><option value="risk">Risk</option><option value="high">High risk</option></select>
+          <span class="tk-muted" id="bn-ov-gdpr-sug"></span></label>
+      </div>
+    </section>
+
+    <section class="tk-card">
+      <div class="tk-card__head"><div><h2>What to do, in order</h2><p class="tk-sub">Hard deadlines first. Contain the breach and reduce harm throughout.</p></div></div>
+      <ol class="bn-tl" id="bn-timeline"></ol>
+      <div class="tk-actions tk-noprint">
+        <button type="button" class="tk-btn" id="bn-copy">Copy summary</button>
+        <button type="button" class="tk-btn tk-btn--ghost" id="bn-download">Download record (.txt)</button>
+        <span class="tk-muted" id="bn-copy-msg" role="status"></span>
+      </div>
+    </section>
+
+    <section class="tk-card">
+      <div class="tk-card__head"><div><h2>Law by law</h2><p class="tk-sub">What each law requires: notices, contents, records and penalties.</p></div></div>
+      <div class="bn-laws" id="bn-laws"></div>
+      <div class="bn-skipped" id="bn-skipped"></div>
+    </section>
+  </div>
+
+  <section class="tk-card bn-about">
+    <div class="tk-card__head"><div><h2>How this works</h2></div></div>
+    <ul class="tk-ul">
+      <li>Covers <b>PIPEDA</b> (federal), <b>Québec Law 25</b>, <b>Alberta PIPA</b>, <b>Ontario PHIPA</b> (health custodians) and the <b>EU GDPR</b>.
+        Rules were checked against the statutes, regulations and regulator guidance in December 2026.</li>
+      <li>The harm assessment weighs how sensitive the information is against how likely it is to be misused, the two factors
+        Canadian regulators ask about. The GDPR levels follow the same facts.</li>
+      <li>Not covered: British Columbia (no mandatory private-sector reporting), public bodies, Alberta's Health Information Act,
+        sector rules (for example OSFI incident reporting for banks) and the UK GDPR.</li>
+      <li>Pending changes: federal Bill C-36 would replace PIPEDA, and the EU's Digital Omnibus would move GDPR reporting to 96 hours
+        for high-risk breaches. Neither is law yet.</li>
+      <li>Nothing you enter leaves your browser or is saved.</li>
+    </ul>
+  </section>
+</div>
