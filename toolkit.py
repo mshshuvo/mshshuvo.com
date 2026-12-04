@@ -115,6 +115,21 @@ TOOLS = [
                    "remembered on this device.",
         "scripts": ["phishing-quiz-data.js"],
     },
+    {
+        "slug": "breach-notification",
+        "name": "Breach Notification Calculator",
+        "title": "Do you have to report this breach?",
+        "seo_title": "Breach Notification Calculator: PIPEDA, Law 25, Alberta PIPA, PHIPA & GDPR",
+        "short": "Answer a few questions about a privacy breach and see who you must notify under PIPEDA, Québec "
+                 "Law 25, Alberta PIPA, Ontario PHIPA and the GDPR, by when, and what to include.",
+        "lead": "Answer a few questions about a privacy breach. See which laws apply, whether the regulator and the "
+                "people affected must be told, the deadlines, what each notice must contain and what records to keep.",
+        "meta": "Free breach notification calculator for PIPEDA, Québec Law 25, Alberta PIPA, Ontario PHIPA and the "
+                "GDPR: who to notify, by when and what to include.",
+        "facts": ["5 privacy laws", "Harm test explained", "Deadlines and notice contents", "Nothing is uploaded"],
+        "privacy": "Everything you enter stays in your browser and is never sent or saved. Close the page and it's gone.",
+        "scripts": ["breach-notification-data.js"],
+    },
 ]
 BY_SLUG = {t["slug"]: t for t in TOOLS}
 
