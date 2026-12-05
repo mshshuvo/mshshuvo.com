@@ -5,7 +5,8 @@
 //   2. Cloudflare Turnstile verification (server side)
 //   3. input validation
 //   4. email to the owner through Cloudflare Email Routing (free, verified address only)
-// It also handles POST /api/assessment (anonymous readiness-check counts, stored in a
+// It also handles POST /api/pq (post-quantum readiness scans, forwarded to a separate scanner service),
+// POST /api/assessment (anonymous readiness-check counts, stored in a
 // SQLite Durable Object) and a daily cron that emails the owner a digest of new completions.
 // Every request is logged as structured JSON to Workers Logs.
 
@@ -378,6 +379,9 @@ export class AssessmentStats {
     this.sql.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value INTEGER NOT NULL)");
     this.sql.exec(`CREATE TABLE IF NOT EXISTS visits (hour INTEGER NOT NULL, country TEXT NOT NULL, path TEXT NOT NULL,
       ref TEXT NOT NULL, views INTEGER NOT NULL, sessions INTEGER NOT NULL, PRIMARY KEY (hour, country, path, ref))`);
+    // Post-quantum scanner: rate-limit counters (keys are salted hashes, never IP addresses) and a short result cache.
+    this.sql.exec("CREATE TABLE IF NOT EXISTS pq_limits (key TEXT PRIMARY KEY, n INTEGER NOT NULL, expires INTEGER NOT NULL)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS pq_cache (domain TEXT PRIMARY KEY, ts INTEGER NOT NULL, result TEXT NOT NULL)");
   }
 
   meta(key, fallback) {
@@ -403,6 +407,32 @@ export class AssessmentStats {
         ON CONFLICT(hour, country, path, ref) DO UPDATE SET views = views + 1, sessions = sessions + excluded.sessions`,
         Math.floor(Date.now() / HOUR) * HOUR, v.country || "", v.path, v.ref || "", v.session ? 1 : 0);
       return new Response("ok");
+    }
+    if (pathname === "/pq/take") {
+      // Atomically count one use against each limit; refuse (and count nothing) if any is exhausted.
+      const { limits } = await request.json();
+      const now = Date.now();
+      this.sql.exec("DELETE FROM pq_limits WHERE expires <= ?", now);
+      for (const l of limits) {
+        const row = this.sql.exec("SELECT n FROM pq_limits WHERE key = ?", l.key).toArray()[0];
+        if (row && row.n >= l.max) return Response.json({ ok: false, which: l.name });
+      }
+      for (const l of limits) {
+        this.sql.exec(`INSERT INTO pq_limits (key, n, expires) VALUES (?, 1, ?)
+          ON CONFLICT(key) DO UPDATE SET n = n + 1`, l.key, now + l.windowMs);
+      }
+      return Response.json({ ok: true });
+    }
+    if (pathname === "/pq/cache") {
+      const { domain, result, maxAgeMs } = await request.json();
+      if (result) {
+        this.sql.exec(`INSERT INTO pq_cache (domain, ts, result) VALUES (?, ?, ?)
+          ON CONFLICT(domain) DO UPDATE SET ts = excluded.ts, result = excluded.result`, domain, Date.now(), result);
+        this.sql.exec("DELETE FROM pq_cache WHERE ts < ?", Date.now() - 24 * HOUR);
+        return new Response("ok");
+      }
+      const row = this.sql.exec("SELECT ts, result FROM pq_cache WHERE domain = ? AND ts > ?", domain, Date.now() - maxAgeMs).toArray()[0];
+      return Response.json(row ? { hit: true, ts: row.ts, result: row.result } : { hit: false });
     }
     if (pathname === "/digest") {
       // Rows after the last reported id; the cursor only moves on /ack, after the email went out.
@@ -463,6 +493,95 @@ export async function runDigest(env) {
   return true;
 }
 
+// ---------------------------------------------------------------- post-quantum readiness scan
+// POST /api/pq {domain, cf-turnstile-response}. Checks origin, type, size, the domain's shape and Turnstile,
+// serves a cached result if one is under an hour old, applies per-visitor and daily limits, then asks the
+// scanner service (a separate free container that sends standard TLS/SSH handshakes) and returns its report.
+// Fails closed: if the scanner isn't configured or reachable, nothing is scanned.
+const MAX_PQ_BYTES = 4096;
+const PQ_DOMAIN_RE = /^(?=.{4,253}$)(?!-)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+const PQ_CACHE_MS = HOUR;
+export const PQ_LIMITS = { perVisitorHour: 5, perDay: 150 };
+
+export function normalisePqDomain(value) {
+  const d = String(value ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").split(/[/:?#]/)[0].replace(/\.$/, "");
+  return PQ_DOMAIN_RE.test(d) ? d : null;
+}
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function handlePq(request, env) {
+  if (!ALLOWED_ORIGINS.has(request.headers.get("Origin"))) return json(403, { success: false, message: "Forbidden" });
+  if (!(request.headers.get("Content-Type") || "").toLowerCase().startsWith("application/json")) {
+    return json(415, { success: false, message: "Unsupported content type" });
+  }
+  const raw = await readLimited(request, MAX_PQ_BYTES);
+  if (raw === null) return json(413, { success: false, message: "Too large" });
+  let body;
+  try { body = JSON.parse(raw); } catch { return json(400, { success: false, message: "Invalid request" }); }
+  if (body === null || typeof body !== "object" || Array.isArray(body)) return json(400, { success: false, message: "Invalid request" });
+  const domain = normalisePqDomain(body.domain);
+  if (!domain) return json(400, { success: false, message: "Enter a domain name like example.com." });
+  if (!env.PQSCAN_URL || !env.PQSCAN_TOKEN) {
+    return json(503, { success: false, message: "The live scan isn't available right now. The self-assessment below still works." });
+  }
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!(await verifyTurnstile(body["cf-turnstile-response"], ip, env.TURNSTILE_SECRET))) {
+    log("pq_turnstile_failed", request);
+    return json(403, { success: false, message: "Verification failed. Please refresh and try again." });
+  }
+
+  const stats = statsStub(env);
+  const cached = await (await stats.fetch("https://stats/pq/cache", { method: "POST", body: JSON.stringify({ domain, maxAgeMs: PQ_CACHE_MS }) })).json();
+  if (cached.hit) {
+    console.log(JSON.stringify({ event: "pq_scan_cached", domain }));
+    return json(200, { success: true, cached: true, cachedAt: cached.ts, result: JSON.parse(cached.result) });
+  }
+
+  const hour = Math.floor(Date.now() / HOUR);
+  const day = Math.floor(Date.now() / (24 * HOUR));
+  const visitor = await sha256Hex(`${env.PQSCAN_TOKEN}|${ip}|${hour}`);  // salted and hourly: not reversible to an IP
+  const take = await (await stats.fetch("https://stats/pq/take", { method: "POST", body: JSON.stringify({ limits: [
+    { name: "visitor", key: `v:${visitor}`, max: PQ_LIMITS.perVisitorHour, windowMs: HOUR },
+    { name: "day", key: `d:${day}`, max: PQ_LIMITS.perDay, windowMs: 24 * HOUR },
+  ] }) })).json();
+  if (!take.ok) {
+    log("pq_rate_limited", request, { which: take.which });
+    return json(429, { success: false, message: take.which === "visitor"
+      ? "You've reached the limit of 5 scans an hour. Please try again later."
+      : "The free scanner has reached today's limit. Please try again tomorrow." });
+  }
+
+  let res;
+  try {
+    res = await fetch(`${env.PQSCAN_URL.replace(/\/$/, "")}/scan`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.PQSCAN_TOKEN}` },
+      body: JSON.stringify({ domain }),
+      signal: AbortSignal.timeout(90000),  // the free container may need up to a minute to wake up
+    });
+  } catch (err) {
+    console.log(JSON.stringify({ event: "pq_scan_unreachable", domain, error: describe(err) }));
+    return json(504, { success: false, message: "The scanner took too long to respond. It may be waking up: please try again in a minute." });
+  }
+  const text = (await res.text()).slice(0, 200000);
+  let data;
+  try { data = JSON.parse(text); } catch { data = null; }
+  if (res.status === 400 && data && typeof data.error === "string") {
+    return json(400, { success: false, message: data.error.slice(0, 200) });
+  }
+  if (!res.ok || !data || data.domain !== domain) {
+    console.log(JSON.stringify({ event: "pq_scan_failed", domain, status: res.status }));
+    return json(502, { success: false, message: "The scan couldn't be completed. Please try again later." });
+  }
+  await stats.fetch("https://stats/pq/cache", { method: "POST", body: JSON.stringify({ domain, result: JSON.stringify(data) }) });
+  console.log(JSON.stringify({ event: "pq_scan", domain, seconds: data.seconds }));
+  return json(200, { success: true, cached: false, result: data });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -473,6 +592,10 @@ export default {
     if (url.pathname === "/api/visit") {
       if (request.method !== "POST") return json(405, { success: false, message: "Method not allowed" });
       return handleVisit(request, env);
+    }
+    if (url.pathname === "/api/pq") {
+      if (request.method !== "POST") return json(405, { success: false, message: "Method not allowed" });
+      return handlePq(request, env);
     }
     if (url.pathname === "/api/assessment") {
       if (request.method !== "POST") return json(405, { success: false, message: "Method not allowed" });

@@ -25,11 +25,14 @@
   // Daily digest of new completions, 13:07 UTC (8:07 Toronto in winter, 9:07 in summer).
   "triggers": { "crons": ["7 13 * * *"] },
   "vars": {
-    "CONTACT_FROM": "contact@mshshuvo.com"
+    "CONTACT_FROM": "contact@mshshuvo.com",
+    // Post-quantum scanner service (free container, see render.yaml). Empty = live scans switched off.
+    "PQSCAN_URL": ""
   },
   // Secrets (set in the dashboard or with `wrangler secret put`, never committed):
   //   TURNSTILE_SECRET  - Turnstile secret key
   //   CONTACT_TO        - the verified inbox that receives contact messages (kept out of the public repo)
+  //   PQSCAN_TOKEN      - shared secret for the scanner service (same value as its PQSCAN_TOKEN)
   "observability": { "enabled": true },
   // Custom domains mshshuvo.com and www.mshshuvo.com are live, so the default *.workers.dev
   // URL is off: the site is only reachable through the zone's WAF, bot and rate-limit rules.

@@ -3,6 +3,9 @@
 {% block title %}{{ tool.seo_title }} · {{ site.name }}{% endblock %}
 {% block description %}{{ tool.meta }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ asset('toolkit/toolkit.css') }}">
+  {% if tool.live and site.turnstile_sitekey %}<meta name="tk-turnstile" content="{{ site.turnstile_sitekey }}">
+  <script src="{{ turnstile_origin }}/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script src="{{ asset('toolkit/' ~ tool.slug ~ '-live.js') }}" defer></script>{% endif %}
   {% for name in scripts %}<script src="{{ asset('toolkit/' ~ name) }}" defer></script>
   {% endfor %}{% endblock %}
 {% block structured_data %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": [

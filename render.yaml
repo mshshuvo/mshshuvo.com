@@ -1,0 +1,16 @@
+# Render Blueprint for the post-quantum scanner used by /toolkit/pq-readiness (free plan).
+# The site itself is served by Cloudflare; this service only answers the site's Worker.
+services:
+  - type: web
+    name: mshshuvo-pqscan
+    runtime: docker
+    plan: free
+    rootDir: pqscan
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths: ["pqscan/**"]
+    envVars:
+      - key: PQSCAN_TOKEN     # shared secret; the same value is set as the Worker secret PQSCAN_TOKEN
+        sync: false
