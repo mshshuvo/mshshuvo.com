@@ -265,6 +265,7 @@ def tls_probe(host: str, ip: str, port: int, deadline: float, *, legacy: int | N
 def cert_info(host: str, ip: str, deadline: float) -> dict:
     s = _connect(ip, 443, deadline)
     ctx = ssl.create_default_context()
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE   # we only read the certificate; trust is checked separately below
     try:
@@ -288,7 +289,9 @@ def cert_info(host: str, ip: str, deadline: float) -> dict:
     trusted = True
     try:
         s2 = _connect(ip, 443, deadline)
-        with ssl.create_default_context().wrap_socket(s2, server_hostname=host):
+        verify = ssl.create_default_context()
+        verify.minimum_version = ssl.TLSVersion.TLSv1_2
+        with verify.wrap_socket(s2, server_hostname=host):
             pass
     except ssl.SSLCertVerificationError:
         trusted = False

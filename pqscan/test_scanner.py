@@ -212,8 +212,9 @@ class SafetyTests(unittest.TestCase):
 class ServerTests(unittest.TestCase):
     def test_requires_token(self):
         port = 18765
-        env = {"PQSCAN_TOKEN": "x" * 40, "PORT": str(port), "PATH": "/usr/bin:/bin"}
-        p = subprocess.Popen(["python3", "server.py"], cwd=Path(__file__).parent, env=env)
+        import os, sys
+        env = {**os.environ, "PQSCAN_TOKEN": "x" * 40, "PORT": str(port)}
+        p = subprocess.Popen([sys.executable, "server.py"], cwd=Path(__file__).parent, env=env)
         try:
             import urllib.request, urllib.error, json
             for _ in range(50):
