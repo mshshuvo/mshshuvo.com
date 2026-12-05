@@ -12,6 +12,10 @@
       <div class="tk-wide tk-actions"><button type="submit" class="tk-btn" id="qr-go">Scan for free</button>
         <span class="tk-muted">Free and open to everyone. Full results on this page; no email or sign-up.</span></div>
     </form>
+    <div class="qr-progress" id="qr-progress" hidden>
+      <p class="qr-progress__head"><span id="qr-progress-title">Scanning</span> <span class="tk-num tk-muted" id="qr-elapsed"></span></p>
+      <ol class="qr-steps" id="qr-steps"></ol>
+    </div>
     <p class="tk-msg" id="qr-msg" role="status"></p>
     <p class="tk-muted qr-small">Only the domain you enter is sent to the scanner. Results are cached for an hour so repeat
       requests don't re-scan. Up to 5 scans an hour per visitor. Please scan domains you own or are responsible for.</p>

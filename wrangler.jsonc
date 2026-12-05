@@ -23,7 +23,9 @@
     { "tag": "v1", "new_sqlite_classes": ["AssessmentStats"] }
   ],
   // Daily digest of new completions, 13:07 UTC (8:07 Toronto in winter, 9:07 in summer).
-  "triggers": { "crons": ["7 13 * * *"] },
+  // 13:07 UTC: daily digest. Every 10 minutes from 11:00 to 03:59 UTC (about 7 am to 11 pm Toronto, all year):
+  // a health ping that keeps the free post-quantum scanner awake while people are likely to use it.
+  "triggers": { "crons": ["7 13 * * *", "*/10 0-3,11-23 * * *"] },
   "vars": {
     "CONTACT_FROM": "contact@mshshuvo.com",
     // Post-quantum scanner service (free container, see render.yaml). Empty = live scans switched off.

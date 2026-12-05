@@ -423,6 +423,15 @@ export class AssessmentStats {
       }
       return Response.json({ ok: true });
     }
+    if (pathname === "/pq/warm") {
+      // At most one wake-up ping every 2 minutes, however many visitors open the page.
+      this.sql.exec("CREATE TABLE IF NOT EXISTS pq_warm (id INTEGER PRIMARY KEY CHECK (id = 1), ts INTEGER NOT NULL)");
+      const row = this.sql.exec("SELECT ts FROM pq_warm WHERE id = 1").toArray()[0];
+      const now = Date.now();
+      if (row && now - row.ts < 2 * 60 * 1000) return Response.json({ go: false });
+      this.sql.exec("INSERT INTO pq_warm (id, ts) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET ts = excluded.ts", now);
+      return Response.json({ go: true });
+    }
     if (pathname === "/pq/cache") {
       const { domain, result, maxAgeMs } = await request.json();
       if (result) {
@@ -582,8 +591,30 @@ async function handlePq(request, env) {
   return json(200, { success: true, cached: false, result: data });
 }
 
+// Wake the free scanner (it sleeps after 15 idle minutes and takes about a minute to start).
+export const DIGEST_CRON = "7 13 * * *";
+export async function pingScanner(env) {
+  if (!env.PQSCAN_URL) return false;
+  try {
+    const res = await fetch(`${env.PQSCAN_URL.replace(/\/$/, "")}/health`, { signal: AbortSignal.timeout(90000) });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+// POST /api/pq/warm: the tool page calls this when it opens, so the scanner is awake by the time the visitor has
+// typed a domain and passed the check. Same origin only, no body, throttled to one ping every 2 minutes, does no scan.
+async function handlePqWarm(request, env, ctx) {
+  if (!ALLOWED_ORIGINS.has(request.headers.get("Origin"))) return json(403, { success: false, message: "Forbidden" });
+  if (!env.PQSCAN_URL) return json(202, { success: false });
+  const { go } = await (await statsStub(env).fetch("https://stats/pq/warm", { method: "POST" })).json();
+  if (go && ctx) ctx.waitUntil(pingScanner(env));
+  return json(202, { success: true });
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/contact") {
       if (request.method !== "POST") return json(405, { success: false, message: "Method not allowed" });
@@ -592,6 +623,10 @@ export default {
     if (url.pathname === "/api/visit") {
       if (request.method !== "POST") return json(405, { success: false, message: "Method not allowed" });
       return handleVisit(request, env);
+    }
+    if (url.pathname === "/api/pq/warm") {
+      if (request.method !== "POST") return json(405, { success: false, message: "Method not allowed" });
+      return handlePqWarm(request, env, ctx);
     }
     if (url.pathname === "/api/pq") {
       if (request.method !== "POST") return json(405, { success: false, message: "Method not allowed" });
@@ -613,6 +648,10 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
+    if (event.cron !== DIGEST_CRON) {
+      ctx.waitUntil(pingScanner(env));
+      return;
+    }
     ctx.waitUntil(runDigest(env).catch((err) => {
       console.log(JSON.stringify({ event: "assessment_digest_failed", error: describe(err) }));
     }));

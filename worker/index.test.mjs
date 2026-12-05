@@ -384,3 +384,32 @@ test("pq API passes scanner validation errors and hides other failures", async (
   const r4 = await worker.fetch(pqReq({ domain: "example.com", "cf-turnstile-response": "t" }), e4.env);
   assert.equal(r4.status, 502, "a mismatched domain in the reply is rejected");
 });
+
+test("pq warm-up pings the scanner at most once every 2 minutes and never scans", async () => {
+  const { env } = pqEnv();
+  const pings = [];
+  globalThis.fetch = async (url) => { pings.push(String(url)); return new Response("{\"ok\":true}"); };
+  const waits = [];
+  const ctx = { waitUntil: (p) => waits.push(p) };
+  const warm = (origin = ORIGIN) => worker.fetch(new Request("https://mshshuvo.com/api/pq/warm", { method: "POST", headers: { Origin: origin } }), env, ctx);
+  assert.equal((await warm("https://evil.example")).status, 403);
+  assert.equal((await warm()).status, 202);
+  assert.equal((await warm()).status, 202);
+  await Promise.all(waits);
+  assert.deepEqual(pings, ["https://scanner.example/health"], "second call within 2 minutes is throttled");
+  assert.equal((await worker.fetch(new Request("https://mshshuvo.com/api/pq/warm"), env, ctx)).status, 405);
+});
+
+test("scheduled keep-alive pings the scanner; the digest cron still runs the digest", async () => {
+  const { env } = pqEnv();
+  const { pingScanner, DIGEST_CRON } = await import("./index.js");
+  const pings = [];
+  globalThis.fetch = async (url) => { pings.push(String(url)); return new Response("ok"); };
+  assert.equal(await pingScanner(env), true);
+  assert.equal(await pingScanner({}), false);
+  const waits = [];
+  await worker.scheduled({ cron: "*/10 0-3,11-23 * * *" }, env, { waitUntil: (p) => waits.push(p) });
+  await Promise.all(waits);
+  assert.equal(pings.filter((u) => u.endsWith("/health")).length, 2);
+  assert.equal(DIGEST_CRON, "7 13 * * *");
+});

@@ -3,6 +3,10 @@
 "use strict";
 
 window.TKPQLive = {
+  // Wake the free scanner as soon as the page opens; it may have been asleep for a while.
+  warm() {
+    fetch("/api/pq/warm", { method: "POST", keepalive: true }).catch(() => {});
+  },
   async scan(domain, token) {
     const res = await fetch("/api/pq", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ domain: String(domain).slice(0, 253), "cf-turnstile-response": token }) });
