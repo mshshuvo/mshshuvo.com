@@ -186,6 +186,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("qr-scan").hidden = true;
     $("qr-offline").hidden = false;
   } else {
+    window.TKPQLive.warm();
     const start = Date.now();
     (function waitForTurnstile() {
       if (window.turnstile) {
@@ -244,6 +245,35 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Progress while a scan runs. The steps follow the scanner's usual order and timing; the last one only
+  // appears if the free scanner had to wake up, so a long wait is explained rather than silent.
+  const STEPS = [
+    [0, "Finding the domain's web, mail and SSH services"],
+    [5, "Offering post-quantum handshakes (X25519MLKEM768) to each server"],
+    [12, "Testing old TLS versions and reading certificates"],
+    [20, "Checking DNSSEC, CAA and DKIM keys"],
+    [30, "Waking the scanner: it rests when nobody has used it for a while"],
+    [55, "Almost there"],
+  ];
+  let ticker = null;
+  function startProgress(domain) {
+    const t0 = Date.now();
+    $("qr-progress").hidden = false;
+    $("qr-progress-title").textContent = `Scanning ${domain}`;
+    const draw = () => {
+      const sec = Math.floor((Date.now() - t0) / 1000);
+      const shown = STEPS.filter(([at]) => sec >= at);
+      $("qr-elapsed").textContent = `${sec} s`;
+      $("qr-steps").innerHTML = html`${shown.map(([, label], i) => html`<li class="${i < shown.length - 1 ? "qr-done" : "qr-now"}">${label}</li>`)}`;
+    };
+    draw();
+    ticker = setInterval(draw, 1000);
+  }
+  function stopProgress() {
+    clearInterval(ticker);
+    $("qr-progress").hidden = true;
+  }
+
   $("qr-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const domain = $("qr-domain").value.trim();
@@ -252,7 +282,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!token) { msg.textContent = "Please complete the check above the button first."; return; }
     $("qr-go").disabled = true;
     msg.className = "tk-msg";
-    msg.textContent = "Scanning… The scanner may need up to a minute to wake up, then about 20 seconds per domain.";
+    msg.textContent = "";
+    startProgress(domain.replace(/^https?:\/\//i, "").split("/")[0].slice(0, 80));
     try {
       const data = await window.TKPQLive.scan(domain, token);
       result = { ...TKPQ.score(data.result), cached: !!data.cached };
@@ -263,6 +294,7 @@ document.addEventListener("DOMContentLoaded", () => {
       msg.className = "tk-msg tk-msg--err";
       msg.textContent = String(err.message || err).slice(0, 200);
     } finally {
+      stopProgress();
       $("qr-go").disabled = false;
       token = "";
       if (window.turnstile && widget !== null) window.turnstile.reset(widget);

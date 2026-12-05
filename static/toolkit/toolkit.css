@@ -438,3 +438,14 @@ button.tk-urgent { all: unset; box-sizing: border-box; cursor: pointer; display:
 .qr-dl__when { font-weight: 700; color: var(--color-heading); }
 @media (max-width: 760px) { .qr-plan { grid-template-columns: minmax(0, 1fr); } .qr-dim { grid-template-columns: minmax(0, 1fr) 44px; } .qr-dim__bar { grid-column: 1 / -1; grid-row: 2; } .qr-dl li { grid-template-columns: minmax(0, 1fr); gap: 2px; } .qr-table--2 th { width: auto; } }
 @media print { #qr-scan, #qr-offline { display: none; } }
+
+.qr-progress { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-background); }
+.qr-progress[hidden] { display: none; }
+.qr-progress__head { font-weight: 600; color: var(--color-heading); margin-bottom: 8px !important; display: flex; justify-content: space-between; gap: 12px; }
+.qr-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: .9rem; }
+.qr-steps li { display: flex; gap: 10px; align-items: baseline; }
+.qr-steps li::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--color-primary); transform: translateY(1px); }
+.qr-steps li.qr-done { color: var(--color-muted); }
+.qr-steps li.qr-done::before { background: var(--color-primary); }
+@media (prefers-reduced-motion: no-preference) { .qr-steps li.qr-now::before { animation: qr-pulse 1.2s ease-in-out infinite; } }
+@keyframes qr-pulse { 50% { opacity: .3; } }
