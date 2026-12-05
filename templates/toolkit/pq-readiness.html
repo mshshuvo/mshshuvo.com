@@ -1,0 +1,75 @@
+<div class="tk" id="tk-pq">
+  <noscript><p class="tk-card">This tool needs JavaScript.</p></noscript>
+
+  <section class="tk-card" id="qr-scan">
+    <div class="tk-card__head"><div><h2>1. Scan your domain</h2>
+      <p class="tk-sub">We find the domain's web, mail and SSH services and send each a few standard handshakes, offering
+        hybrid post-quantum key exchange (X25519MLKEM768). No logins, no exploits, no load testing.</p></div></div>
+    <form id="qr-form" class="tk-form" autocomplete="off" novalidate>
+      <label class="tk-wide">Domain
+        <input id="qr-domain" name="domain" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="253" placeholder="example.com"></label>
+      <div class="tk-wide" id="qr-turnstile"></div>
+      <div class="tk-wide tk-actions"><button type="submit" class="tk-btn" id="qr-go">Scan for free</button>
+        <span class="tk-muted">Free and open to everyone. Full results on this page; no email or sign-up.</span></div>
+    </form>
+    <p class="tk-msg" id="qr-msg" role="status"></p>
+    <p class="tk-muted qr-small">Only the domain you enter is sent to the scanner. Results are cached for an hour so repeat
+      requests don't re-scan. Up to 5 scans an hour per visitor. Please scan domains you own or are responsible for.</p>
+  </section>
+  <section class="tk-card" id="qr-offline" hidden>
+    <h2>Live scan</h2>
+    <p>The live domain scan works on <a href="https://mshshuvo.com/toolkit/pq-readiness">mshshuvo.com</a>. This offline copy
+      makes no network requests, so it includes the self-assessment only.</p>
+  </section>
+
+  <div id="qr-results" hidden>
+    <div class="tk-card tk-headline tk-verdict" id="qr-verdict" tabindex="-1">
+      <p id="qr-headline"></p><p class="tk-foot" id="qr-headfoot"></p>
+    </div>
+    <section class="tk-card">
+      <div class="tk-card__head"><div><h2>Score by area</h2><p class="tk-sub">Areas with nothing to measure are left out of the score.</p></div></div>
+      <div class="qr-dims" id="qr-dims"></div>
+    </section>
+    <section class="tk-card">
+      <div class="tk-card__head"><div><h2>Findings</h2><p class="tk-sub">Most serious first, with how to fix each one.</p></div></div>
+      <div class="tk-stack" id="qr-findings"></div>
+    </section>
+    <section class="tk-card">
+      <div class="tk-card__head"><div><h2>What we saw</h2></div></div>
+      <div class="tk-tablewrap"><table class="tk-table tk-table--tight qr-table">
+        <thead><tr><th scope="col">Web endpoint</th><th scope="col">TLS</th><th scope="col">Key exchange chosen</th><th scope="col">Old TLS accepted</th><th scope="col">Certificate</th></tr></thead>
+        <tbody id="qr-web"></tbody></table></div>
+      <div class="tk-tablewrap"><table class="tk-table tk-table--tight qr-table qr-table--2"><tbody id="qr-other"></tbody></table></div>
+      <p class="tk-muted qr-small" id="qr-notes"></p>
+    </section>
+  </div>
+
+  <section class="tk-card">
+    <div class="tk-card__head"><div><h2>2. What a scan can't see</h2>
+      <p class="tk-sub">Internal traffic, VPNs, internal PKI, code signing and vendors. Answer honestly: nothing leaves your browser.</p></div></div>
+    <div id="qr-questions"></div>
+    <p class="qr-selfscore" id="qr-self-score" role="status"></p>
+  </section>
+
+  <section class="tk-card" id="qr-plan-wrap" hidden>
+    <div class="tk-card__head"><div><h2>Your plan</h2><p class="tk-sub">From the scan and your answers.</p></div></div>
+    <div class="qr-plan">
+      <div><h3>Next 30 days</h3><ul id="qr-plan-30"></ul></div>
+      <div><h3>Next 90 days</h3><ul id="qr-plan-90"></ul></div>
+      <div><h3>Next 12 months</h3><ul id="qr-plan-365"></ul></div>
+    </div>
+    <div class="tk-actions tk-noprint">
+      <button type="button" class="tk-btn" id="qr-copy">Copy report</button>
+      <button type="button" class="tk-btn tk-btn--ghost" id="qr-download">Download report (.txt)</button>
+      <span class="tk-muted" id="qr-copy-msg" role="status"></span>
+    </div>
+  </section>
+
+  <section class="tk-card">
+    <div class="tk-card__head"><div><h2>Why now: the deadlines</h2></div></div>
+    <ol class="qr-dl" id="qr-deadlines"></ol>
+    <p class="tk-muted qr-small">How the score works: key exchange 35%, protocol hygiene 20%, certificates 15%, DNS and email keys 15%,
+      SSH 15%. RSA and elliptic-curve certificates are noted as a transition item, not a failure: no public certificate
+      authority issues post-quantum web certificates yet. A CDN's support is shown separately from your own servers.</p>
+  </section>
+</div>

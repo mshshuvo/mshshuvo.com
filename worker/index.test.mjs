@@ -268,3 +268,119 @@ test("visitor digest is plain text", () => {
   assert.match(t, /1 page view in 1 visit/);
   assert.doesNotMatch(t, /</);
 });
+
+// ---------------------------------------------------------------- post-quantum scan endpoint
+function pqReq(body, { origin = ORIGIN, ip = "203.0.113.9", type = "application/json" } = {}) {
+  return new Request("https://mshshuvo.com/api/pq", {
+    method: "POST", headers: { Origin: origin, "Content-Type": type, "CF-Connecting-IP": ip },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+}
+
+function pqEnv() {
+  const s = statsEnv();
+  Object.assign(s.env, { TURNSTILE_SECRET: "secret", PQSCAN_URL: "https://scanner.example/", PQSCAN_TOKEN: "t".repeat(40) });
+  return s;
+}
+
+// Fake network: Turnstile answers `turnstile`; the scanner records calls and returns `scan(domain)`.
+function mockPqNet({ turnstile = true, scan } = {}) {
+  const calls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    const u = String(url);
+    if (u.startsWith("https://challenges.cloudflare.com/")) return new Response(JSON.stringify({ success: turnstile }));
+    calls.push({ url: u, auth: init.headers && init.headers.Authorization, body: JSON.parse(init.body) });
+    return scan(JSON.parse(init.body).domain);
+  };
+  return calls;
+}
+const okScan = (domain) => new Response(JSON.stringify({ domain, web: [], mail: [], ssh: [], dns: {}, seconds: 3 }));
+
+test("pq domain normalisation accepts names and rejects everything else", async () => {
+  const { normalisePqDomain } = await import("./index.js");
+  assert.equal(normalisePqDomain("https://Example.COM/path?x"), "example.com");
+  assert.equal(normalisePqDomain("sub.example.co.uk."), "sub.example.co.uk");
+  for (const bad of ["", "localhost", "127.0.0.1", "169.254.169.254", "a b.com", "-x.com", "exa_mple.com", null, 5, "x".repeat(300) + ".com"]) {
+    assert.equal(normalisePqDomain(bad), null, String(bad));
+  }
+});
+
+test("pq API refuses wrong method, cross-origin, wrong type, junk and bad domains", async () => {
+  const { env } = pqEnv();
+  mockPqNet({ scan: okScan });
+  assert.equal((await worker.fetch(new Request("https://mshshuvo.com/api/pq"), env)).status, 405);
+  assert.equal((await worker.fetch(pqReq({ domain: "example.com" }, { origin: "https://evil.example" }), env)).status, 403);
+  assert.equal((await worker.fetch(pqReq("domain=example.com", { type: "text/plain" }), env)).status, 415);
+  assert.equal((await worker.fetch(pqReq("[1,2]"), env)).status, 400);
+  assert.equal((await worker.fetch(pqReq({ domain: "x".repeat(5000) }), env)).status, 413);
+  assert.equal((await worker.fetch(pqReq({ domain: "127.0.0.1", "cf-turnstile-response": "t" }), env)).status, 400);
+});
+
+test("pq API fails closed without scanner settings or a valid Turnstile token", async () => {
+  const s = pqEnv();
+  const calls = mockPqNet({ scan: okScan });
+  delete s.env.PQSCAN_URL;
+  assert.equal((await worker.fetch(pqReq({ domain: "example.com", "cf-turnstile-response": "t" }), s.env)).status, 503);
+  const s2 = pqEnv();
+  mockPqNet({ turnstile: false, scan: okScan });
+  assert.equal((await worker.fetch(pqReq({ domain: "example.com", "cf-turnstile-response": "t" }), s2.env)).status, 403);
+  assert.equal(calls.length, 0);
+});
+
+test("pq API forwards with the shared secret, caches the result, and serves the cache", async () => {
+  const { env } = pqEnv();
+  const calls = mockPqNet({ scan: okScan });
+  const r1 = await worker.fetch(pqReq({ domain: "Example.com", "cf-turnstile-response": "t" }), env);
+  assert.equal(r1.status, 200);
+  const b1 = await r1.json();
+  assert.equal(b1.cached, false);
+  assert.equal(b1.result.domain, "example.com");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://scanner.example/scan");
+  assert.equal(calls[0].auth, `Bearer ${"t".repeat(40)}`);
+  assert.equal(r1.headers.get("Content-Security-Policy"), "default-src 'none'; frame-ancestors 'none'");
+  const r2 = await worker.fetch(pqReq({ domain: "example.com", "cf-turnstile-response": "t" }, { ip: "198.51.100.1" }), env);
+  assert.equal((await r2.json()).cached, true);
+  assert.equal(calls.length, 1, "second request served from cache");
+});
+
+test("pq API limits each visitor to 5 scans an hour", async () => {
+  const { env } = pqEnv();
+  mockPqNet({ scan: okScan });
+  for (let i = 0; i < 5; i++) {
+    const r = await worker.fetch(pqReq({ domain: `site${i}.example.com`, "cf-turnstile-response": "t" }), env);
+    assert.equal(r.status, 200, `scan ${i}`);
+  }
+  const r = await worker.fetch(pqReq({ domain: "site9.example.com", "cf-turnstile-response": "t" }), env);
+  assert.equal(r.status, 429);
+  const other = await worker.fetch(pqReq({ domain: "site9.example.com", "cf-turnstile-response": "t" }, { ip: "198.51.100.7" }), env);
+  assert.equal(other.status, 200, "a different visitor is not blocked");
+});
+
+test("pq API stores no IP addresses", async () => {
+  const { env, obj } = pqEnv();
+  mockPqNet({ scan: okScan });
+  await worker.fetch(pqReq({ domain: "example.com", "cf-turnstile-response": "t" }), env);
+  const keys = obj.sql.exec("SELECT key FROM pq_limits").toArray().map((r) => r.key).join(" ");
+  assert.ok(!keys.includes("203.0.113.9"));
+  assert.match(keys, /v:[0-9a-f]{64}/);
+});
+
+test("pq API passes scanner validation errors and hides other failures", async () => {
+  const { env } = pqEnv();
+  mockPqNet({ scan: () => new Response(JSON.stringify({ error: "Enter a domain name like example.com." }), { status: 400 }) });
+  const r = await worker.fetch(pqReq({ domain: "example.com", "cf-turnstile-response": "t" }), env);
+  assert.equal(r.status, 400);
+  const e2 = pqEnv();
+  mockPqNet({ scan: () => new Response("<html>oops</html>", { status: 500 }) });
+  const r2 = await worker.fetch(pqReq({ domain: "example.com", "cf-turnstile-response": "t" }), e2.env);
+  assert.equal(r2.status, 502);
+  const e3 = pqEnv();
+  mockPqNet({ scan: () => { throw new Error("timeout"); } });
+  const r3 = await worker.fetch(pqReq({ domain: "example.com", "cf-turnstile-response": "t" }), e3.env);
+  assert.equal(r3.status, 504);
+  const e4 = pqEnv();
+  mockPqNet({ scan: () => new Response(JSON.stringify({ domain: "other.com" })) });
+  const r4 = await worker.fetch(pqReq({ domain: "example.com", "cf-turnstile-response": "t" }), e4.env);
+  assert.equal(r4.status, 502, "a mismatched domain in the reply is rejected");
+});

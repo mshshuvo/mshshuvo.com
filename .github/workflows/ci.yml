@@ -25,13 +25,15 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
-      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: pip install -r requirements.txt -r requirements-dev.txt -r pqscan/requirements.txt
       - name: Bandit (Python SAST)
-        run: bandit -r app.py build.py content.py insights.py assessments.py skillmap.py tools/ -f txt
+        run: bandit -r app.py build.py content.py insights.py assessments.py skillmap.py tools/ pqscan/ -x pqscan/test_scanner.py -f txt
       - name: pip-audit (dependency CVEs)
-        run: pip-audit -r requirements.txt --strict --desc
+        run: pip-audit -r requirements.txt -r pqscan/requirements.txt --strict --desc
       - name: Python unit tests (Insights loader and sanitiser)
         run: python -m unittest discover -s tests -v
+      - name: Post-quantum scanner tests
+        run: cd pqscan && python -m unittest test_scanner -v
 
   secrets:
     name: Gitleaks

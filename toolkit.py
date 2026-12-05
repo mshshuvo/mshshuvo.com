@@ -130,6 +130,23 @@ TOOLS = [
         "privacy": "Everything you enter stays in your browser and is never sent or saved. Close the page and it's gone.",
         "scripts": ["breach-notification-data.js"],
     },
+    {
+        "slug": "pq-readiness",
+        "name": "Post-Quantum Readiness Checker",
+        "title": "Is your domain ready for quantum-safe encryption?",
+        "seo_title": "Free Post-Quantum Readiness Checker: Test ML-KEM, TLS & SSH",
+        "short": "Scan a domain to see which web, mail and SSH servers negotiate hybrid post-quantum key exchange, "
+                 "then assess what a scan can't see. Free, open to all, full report on the page.",
+        "lead": "Scan any domain's web, mail and SSH services for hybrid post-quantum key exchange (X25519MLKEM768), "
+                "old TLS and weak keys. Then assess your internal readiness and get a 30, 90 and 365-day plan.",
+        "meta": "Free post-quantum readiness checker: see which servers negotiate ML-KEM hybrid key exchange, find old "
+                "TLS and weak keys, and get a migration plan.",
+        "facts": ["Live ML-KEM handshake test", "Web, mail and SSH", "Score and 30/90/365-day plan", "Free, no sign-up"],
+        "privacy": "The live scan sends only the domain you enter; results are cached for an hour. The self-assessment "
+                   "stays in your browser. The downloaded copy includes the self-assessment only.",
+        "scripts": ["pq-readiness-data.js"],
+        "live": True,
+    },
 ]
 BY_SLUG = {t["slug"]: t for t in TOOLS}
 
