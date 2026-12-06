@@ -149,6 +149,8 @@ TOOLS = [
     },
 ]
 BY_SLUG = {t["slug"]: t for t in TOOLS}
+# TOOLS is kept in the order tools were added; pages list them newest first.
+NEWEST_FIRST = list(reversed(TOOLS))
 
 _BASE_CSS = """
 *, *::before, *::after { box-sizing: border-box; }
