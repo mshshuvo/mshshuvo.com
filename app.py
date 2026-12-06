@@ -231,14 +231,14 @@ def assessment_check(slug):
 
 @app.get("/toolkit")
 def toolkit():
-    return render_template("toolkit.html", tools=tk.TOOLS, licence=tk.LICENCE)
+    return render_template("toolkit.html", tools=tk.NEWEST_FIRST, licence=tk.LICENCE)
 
 
 @app.get("/toolkit/<slug>")
 def toolkit_tool(slug):
     tool = tk.BY_SLUG.get(slug) or abort(404)
     return render_template("toolkit_tool.html", tool=tool, licence=tk.LICENCE, scripts=tk.script_files(tool),
-                           others=[t for t in tk.TOOLS if t is not tool])
+                           others=[t for t in tk.NEWEST_FIRST if t is not tool])
 
 
 @app.get("/downloads/<slug>.html")

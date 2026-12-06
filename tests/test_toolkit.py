@@ -77,3 +77,12 @@ class ToolkitTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ToolkitOrderTest(unittest.TestCase):
+    def test_index_lists_newest_first(self):
+        html = app.app.test_client().get("/toolkit").get_data(as_text=True)
+        positions = [html.find(f'/toolkit/{t["slug"]}"') for t in toolkit.NEWEST_FIRST]
+        self.assertTrue(all(p > 0 for p in positions))
+        self.assertEqual(positions, sorted(positions))
+
