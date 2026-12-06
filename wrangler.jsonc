@@ -29,7 +29,7 @@
   "vars": {
     "CONTACT_FROM": "contact@mshshuvo.com",
     // Post-quantum scanner service (free container, see render.yaml). Empty = live scans switched off.
-    "PQSCAN_URL": ""
+    "PQSCAN_URL": "https://mshshuvo-pqscan.onrender.com"
   },
   // Secrets (set in the dashboard or with `wrangler secret put`, never committed):
   //   TURNSTILE_SECRET  - Turnstile secret key
