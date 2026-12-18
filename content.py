@@ -60,16 +60,16 @@ PROJECTS = [
     {
         "slug": "national-strategy",
         "title": "National cybersecurity strategy & risk framework",
-        "org": "Government of Bangladesh · with University of Oxford GCSCC",
+        "org": "Government of Bangladesh · NRD with University of Oxford GCSCC",
         "period": "Jun 2018 – Jun 2019",
-        "role": "Led development for NRD",
+        "role": "Local delivery and stakeholder coordination, NRD team",
         "tags": ["Strategy & policy"],
         "featured": True,
-        "summary": "Led Bangladesh's national cybersecurity strategy with Oxford's Global Cyber Security Capacity Centre.",
+        "summary": "Part of the NRD team that worked with Oxford's Global Cyber Security Capacity Centre on Bangladesh's national cybersecurity capacity review and strategy.",
         "challenge": "The government needed a national strategy and a common way for agencies to assess and raise their security baseline.",
         "work": [
-            "Led the strategy and national risk-assessment framework with the University of Oxford's Global Cyber Security Capacity Centre.",
-            "Delivered a critical information infrastructure assessment, an agency self-assessment toolkit and a baseline security package.",
+            "Coordinated all in-country stakeholder meetings in Bangladesh, with the NRD team, for the Cybersecurity Capacity Maturity Model (CMM) review NRD carried out with the University of Oxford's Global Cyber Security Capacity Centre.",
+            "Delivered the local components of the risk-assessment framework, critical information infrastructure assessment, agency self-assessment toolkit and baseline security package, using agile methods.",
         ],
         "outcomes": ["National strategy and risk framework", "Covered in national press"],
     },
@@ -214,7 +214,7 @@ PROJECTS = [
 
 # ---------------------------------------------------------------- publications
 POLICIES = [
-    ("National Cybersecurity Strategy & Risk Assessment Framework", "Government of Bangladesh · with Oxford GCSCC · 2018 – 2019"),
+    ("National Cybersecurity Strategy & Risk Assessment Framework", "Government of Bangladesh · NRD team, with Oxford GCSCC · 2018 – 2019"),
     ("Critical information infrastructure assessment, self-assessment toolkit & baseline security package", "For government agencies · 2018 – 2019"),
     ("National CIRT and information-security policies and standards", "Bangladesh · 2015 – 2017"),
     ("National guidelines on VAPT, cloud security, Zero Trust and security audits", "BGD e-GOV CIRT · aligned with ISO/IEC 27001, NIST and PCI DSS"),
@@ -311,7 +311,8 @@ EXPERIENCE = [
      "summary": "Directed national-scale cybersecurity programmes for the Government of Bangladesh.",
      "points": ["Led 8 national cybersecurity projects, including cyber sensors at 17 critical infrastructure sites.",
                 "Delivered the national CIRT, its lab and the digital forensics lab.",
-                "Led the national cybersecurity strategy with Oxford's GCSCC; project-managed VAPT of Bangladesh Bank's BACH-II.",
+                "Coordinated local stakeholders for NRD's national cybersecurity strategy work with Oxford's GCSCC.",
+                "Project-managed the VAPT of Bangladesh Bank's BACH-II.",
                 "Ran the subsidiary's P&L, client acquisition and contract negotiation."],
      "tags": ["Programme leadership", "Strategy", "P&L"]},
     {"period": "Aug 2010 – Nov 2015", "role": "Technical Manager · Local Technical Expert & Trainer", "org": "Device Technologies · Verint Systems",
@@ -481,11 +482,11 @@ SERVICES = [{'icon': 'compass',
   'outcome': 'A strategy leadership can fund, and a programme that lands.',
   'slug': 'cyber-strategy',
   'seo_title': 'Cybersecurity Strategy & Programme Leadership Consultant',
-  'meta': "Cybersecurity strategy, roadmaps and programme leadership from the co-author of Bangladesh's "
-          'national cybersecurity strategy. Based in Ottawa, working across Canada.',
-  'intro': "Strategy work that ends in a funded programme, not a slide deck. I co-led Bangladesh's national "
-           'cybersecurity strategy and risk framework with the University of Oxford GCSCC, and spent five '
-           'years building the government CIRT that put it into practice.',
+  'meta': "Cybersecurity strategy, roadmaps and programme leadership from a practitioner who helped deliver "
+          "Bangladesh's national cyber strategy work. Based in Ottawa.",
+  'intro': "Strategy work that ends in a funded programme, not a slide deck. On NRD's national cybersecurity "
+           "strategy project with the University of Oxford GCSCC, I coordinated the in-country stakeholder "
+           'work in Bangladesh, and I spent five years helping build the government CIRT that put it into practice.',
   'included': ['Current-state and maturity assessment against NIST CSF 2.0 or ISO/IEC 27001',
                'Cyber strategy and multi-year roadmap tied to business and regulatory priorities',
                'Business case, budget and governance structure for the programme',
