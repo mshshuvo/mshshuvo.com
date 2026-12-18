@@ -1,5 +1,7 @@
 ---
 title: "When \"HIPAA Compliant\" Becomes a Risk: AI Agents and Patient Records"
+seo_title: "When \"HIPAA Compliant\" AI Becomes a Patient Data Risk"
+description: "Why trusting a \"HIPAA compliant\" AI agent with patient files is the real risk, with a 12-item risk register and the controls that fix it."
 date: 2026-11-16
 tags: [AI Governance, Privacy, Governance & Risk]
 summary: A psychologist plans to let an AI agent organize all his patient files because the tool is "HIPAA compliant". A risk practitioner's breakdown of why that belief is the real danger, with a 12-item risk register and the controls that fix it.

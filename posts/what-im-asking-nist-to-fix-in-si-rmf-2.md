@@ -1,5 +1,7 @@
 ---
 title: "14 Things I'm Asking NIST to Fix in Its New AI Risk Framework"
+seo_title: "14 Fixes I'm Asking NIST to Make in SI RMF 2.0"
+description: "My public comment on NIST's draft SI RMF 2.0: 14 small changes covering AI agents, prompt injection, model supply chains and deepfake fraud."
 date: 2026-12-14
 tags: [AI Governance, Governance & Risk]
 summary: My public comment on NIST's draft SI RMF 2.0. It proposes 14 changes, every one a small addition to an existing subcategory, to cover AI agents, prompt injection, model supply chains, deepfake fraud, critical risk and incident reporting. Here is what I'm proposing and why, so you can use, adapt or argue with it before comments close on 8 February 2027.

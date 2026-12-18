@@ -1,5 +1,7 @@
 ---
 title: "NIST Renamed AI \"Super Intelligence.\" Here's What Actually Changed in Its Risk Framework"
+seo_title: "NIST SI RMF 2.0: What Actually Changed from the AI RMF"
+description: "NIST's draft SI RMF 2.0 replaces the AI RMF. The useful changes, the gap on AI agents, and what to do before comments close on 8 February 2027."
 date: 2026-12-13
 tags: [AI Governance, Governance & Risk]
 summary: NIST's draft SI RMF 2.0 replaces the AI RMF. The new name gets the headlines, but the useful changes are smaller ones on authorization, override tracking, tools and residual risk. There's also a real gap on AI agents. What changed, why it matters well beyond the US, and what to do before comments close on 8 February 2027.

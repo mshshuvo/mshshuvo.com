@@ -1,5 +1,6 @@
 ---
 title: "The AI Paradox: Maximizing Efficiency while Minimizing Risks"
+description: "Saving thousands of hours with AI is real, but so is the day it goes down. Why AI dependency needs fail-safes, contingency plans and skilled people."
 date: 2024-01-17
 tags: [AI Governance, Governance & Risk]
 summary: Saving thousands of hours with AI is real, but so is the day it goes down. Why AI dependency needs fail-safes, contingency plans and people who know what to do without it.

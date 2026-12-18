@@ -1,5 +1,7 @@
 ---
 title: "When Attacks Think for Themselves: The AI-Augmented Cyber Kill Chain"
+seo_title: "The AI-Augmented Cyber Kill Chain, Phase by Phase"
+description: "How AI changes each of the seven phases of the Cyber Kill Chain, and what defenders must do now that security is becoming model versus model."
 date: 2025-11-16
 tags: [AI Security, Security Operations]
 summary: How AI changes each of the seven phases of the Cyber Kill Chain, from reconnaissance to actions on objectives, and what defenders must do now that security is becoming model versus model.

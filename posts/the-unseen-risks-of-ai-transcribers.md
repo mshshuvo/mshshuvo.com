@@ -1,5 +1,7 @@
 ---
 title: "From Voice Cloning to Data Leaks: The Unseen Risks of AI Transcribers"
+seo_title: "Hidden Risks of AI Meeting Transcribers and Voice Cloning"
+description: "Meeting bots and screenshots can hand attackers enough voice and image data to clone you. The risks, and the consent and tooling controls that help."
 date: 2024-12-02
 tags: [AI Governance, Privacy]
 summary: Meeting bots and casual screenshots can hand attackers enough voice and image data to clone you. The risks, and the consent and tooling controls that reduce them.

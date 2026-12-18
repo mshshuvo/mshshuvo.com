@@ -1,5 +1,7 @@
 ---
 title: "From Freezers to Flight Paths: What This Autumn's Cyberattacks Tell Us About Risk"
+seo_title: "Autumn 2026 Cyberattacks: What They Tell Us About Risk"
+description: "Five attacks and one outage, from European supermarkets to a US ground stop. What they share, and eight actions mapped to ISO 27001."
 date: 2026-11-15
 tags: [Governance & Risk, Security Operations]
 summary: Five weeks, five attacks and one outage, from spoiled food in European supermarkets to a nationwide US ground stop. What actually happened, what the incidents share, and eight actions mapped to ISO 27001.

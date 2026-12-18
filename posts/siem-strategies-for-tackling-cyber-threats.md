@@ -1,5 +1,6 @@
 ---
 title: "Defend, Detect, Respond: SIEM Strategies for Tackling Cyber Threats"
+seo_title: "SIEM Detection Strategies for Common Cyber Threats"
 date: 2024-05-27
 tags: [Security Operations]
 summary: The indicators and log sources a SIEM should use to catch malware, phishing, web application attacks, insider threats and APTs, threat by threat.

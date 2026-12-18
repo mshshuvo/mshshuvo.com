@@ -1,5 +1,7 @@
 ---
 title: "Writing a National Information Security Manual: Lessons from GOBISM, Ten Years On"
+seo_title: "Writing a National Information Security Manual"
+description: "How the Government of Bangladesh Information Security Manual (GOBISM) was built, the design decisions behind it, and what holds up a decade later."
 date: 2026-11-22
 tags: [Governance & Risk]
 summary: "In 2016 I prepared the Government of Bangladesh Information Security Manual (GOBISM). How it was built, the design decisions behind it, and what still holds up a decade later."

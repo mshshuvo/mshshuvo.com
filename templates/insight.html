@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% block title %}{{ post.title }} · {{ site.name }}{% endblock %}
-{% block description %}{{ post.summary }}{% endblock %}
+{% block title %}{{ post.seo_title }} · {{ site.name }}{% endblock %}
+{% block description %}{{ post.description }}{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block og_image %}{% if post.cover_og %}https://mshshuvo.com{{ post.cover_og }}{% endif %}{% endblock %}
 {% block structured_data %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": [
-  {"@type": "BlogPosting", "headline": post.title, "description": post.summary, "datePublished": post.date.isoformat(),
+  {"@type": "BlogPosting", "headline": post.title, "description": post.description, "datePublished": post.date.isoformat(),
    "url": site_url ~ "/insights/" ~ post.slug, "mainEntityOfPage": site_url ~ "/insights/" ~ post.slug,
    "inLanguage": post.lang or "en", "keywords": post.tags|join(", "), "author": {"@id": site_url ~ "/#person"}, "publisher": {"@id": site_url ~ "/#person"},
    "image": (site_url ~ post.cover_og) if post.cover_og else none, "wordCount": post.minutes * 220},

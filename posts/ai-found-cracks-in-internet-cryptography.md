@@ -1,5 +1,7 @@
 ---
 title: "AI Just Found Cracks in the Internet's Cryptography. Here's What Canadian Organizations Should Do Now"
+seo_title: "AI Found Cracks in Public-Key Cryptography: What to Do"
+description: "Frontier AI models found long-standing weaknesses in widely used public-key cryptography. What we know, Chrome's P-256 change, and a 7-step plan."
 date: 2026-12-06
 tags: [AI Security, Governance & Risk]
 summary: Anthropic and OpenAI confirmed their unreleased AI models found long-standing weaknesses in widely used public-key cryptography. What we know, what we don't, why Chrome is dropping P-256 CA keys in March, and a 7-step plan for Canadian organizations.
