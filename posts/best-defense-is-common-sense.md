@@ -1,5 +1,6 @@
 ---
 title: 'সাইবার কথন প্রথম কিস্তিঃ “Best Defense is Common Sense”'
+description: "Cyber Kothon, part one (in Bengali): three everyday habits mapped to locking your screen, not clicking unknown links and protecting your card."
 date: 2017-11-28
 tags: [Awareness, Bengali]
 lang: bn

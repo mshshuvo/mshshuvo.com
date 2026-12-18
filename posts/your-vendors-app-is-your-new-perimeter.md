@@ -1,5 +1,7 @@
 ---
 title: "Your Vendor's App Is Your New Perimeter: What the ConnectWise AI Attack Means for Canadian Organizations"
+seo_title: "Your Vendor's App Is Your New Perimeter: AI Attack Lessons"
+description: "An AI agent helped attackers try 2,250+ Microsoft 365 tenants through a trusted backup app. What happened and a 7-step checklist mapped to ISO 27001."
 date: 2026-11-08
 tags: [AI Security, Governance & Risk, AI Governance]
 summary: An AI agent helped attackers try more than 2,250 Microsoft 365 tenants through a backup app their victims already trusted. What happened, why it matters in Canada, and a 7-step checklist mapped to ISO 27001 and ISO 42001.

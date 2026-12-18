@@ -1,5 +1,7 @@
 ---
 title: "Ottawa's AI-Assisted Breach: What Every Canadian Organization Should Check This Week"
+seo_title: "Canada's AI-Assisted Government Breach: What to Check"
+description: "AI-enabled attackers breached a Canadian government export permit system. What happened, what AI changed, and a 10-point checklist for any organization."
 date: 2026-12-11
 tags: [AI Security, Security Operations, Governance & Risk]
 summary: Attackers using AI-enabled tools breached Global Affairs Canada's export permit system, exposing about 125,000 documents. What we know, what we don't, what AI actually changed, and a 10-point checklist based on the Cyber Centre's own guidance.

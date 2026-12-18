@@ -96,6 +96,12 @@ def parse_post(path: Path) -> dict:
             raise PostError(f"{path.name}: cover image static/img/insights/{cover}.webp not found")
         if not meta.get("cover_alt"):
             raise PostError(f"{path.name}: cover_alt is required when there is a cover image")
+    seo_title = str(meta.get("seo_title") or "").strip()
+    if len(seo_title) > 60:
+        raise PostError(f"{path.name}: seo_title must be 60 characters or fewer (Google cuts longer titles)")
+    description = str(meta.get("description") or "").strip()
+    if description and not 70 <= len(description) <= 160:
+        raise PostError(f"{path.name}: description must be 70-160 characters (what Google shows in results)")
     tags = meta.get("tags") or []
     if not isinstance(tags, list):
         raise PostError(f"{path.name}: tags must be a list, e.g. [AI, Risk]")
@@ -106,6 +112,8 @@ def parse_post(path: Path) -> dict:
         "date_display": f"{date:%B} {date.day}, {date.year}",
         "tags": [str(t).strip() for t in tags],
         "summary": str(meta["summary"]).strip(),
+        "seo_title": seo_title or str(meta["title"]).strip(),
+        "description": description or str(meta["summary"]).strip(),
         "canonical_url": canonical,
         "lang": meta.get("lang"),
         "cover": f"{IMG_PREFIX}{cover}.webp" if cover else None,

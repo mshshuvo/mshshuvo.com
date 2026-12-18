@@ -1,5 +1,7 @@
 ---
 title: "Canada's Lawful Access Bill (C-22): What It Means for Businesses That Hold Canadians' Data"
+seo_title: "Canada's Lawful Access Bill C-22: A Guide for Business"
+description: "A plain-English guide to Bill C-22: what police and CSIS can ask for, which businesses it reaches, and the controls to put in place now."
 date: 2026-11-29
 tags: [Privacy, Governance & Risk]
 summary: Bill C-22 is nearly through the Senate. A plain-English guide to what it lets police and CSIS ask for, which businesses it reaches, what senators changed, and the controls to put in place now.

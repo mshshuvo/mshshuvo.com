@@ -1,5 +1,6 @@
 ---
 title: Japan Just Showed Us Why KYC Needs an Upgrade
+description: "Japan's ID image leak shows the limits of photo-and-selfie KYC. The stronger identity verification methods replacing it, and the policy changes that matter."
 date: 2026-10-26
 tags: [Identity & Fraud, Governance & Risk]
 summary: Japan's first cyberspace state of emergency leaked millions of ID images. What that means for photo-and-selfie KYC, the stronger methods replacing it, and the policy changes that matter more.

@@ -1,5 +1,6 @@
 ---
 title: "8 AI-Driven Threats for 2027, and the One Control That Stops Each"
+seo_title: "8 AI-Driven Cyber Threats for 2027 and How to Stop Each"
 date: 2026-11-02
 tags: [AI Security, Identity & Fraud, Security Operations]
 summary: Most threat lists stop at the threat. This one pairs each AI-driven attack with the first control I'd check, plus a yes/no question so you can score yourself.

@@ -30,8 +30,8 @@ TOOLS = [
                  "decisions executives need to make.",
         "lead": "A risk register with a view built for executives: one sentence, four numbers, a heat map and the "
                 "decisions that need making. Try it with the sample, then load your own risks.",
-        "meta": "Free cyber risk register with an executive dashboard: heat map, top risks, decisions needed and "
-                "trends. Runs in your browser, works offline, exports to CSV and PDF.",
+        "meta": "Free cyber risk register with an executive dashboard: heat map, top risks, decisions and trends. "
+                "Runs in your browser, works offline, exports to CSV.",
         "facts": ["Risk management", "Board reporting", "5 × 5 heat map", "CSV in and out"],
         "privacy": "Your register never leaves your browser. It is saved on this device only, and nothing is sent "
                    "to this site or anyone else.",
@@ -46,7 +46,7 @@ TOOLS = [
         "lead": "Three steps: size the sample from the assurance you need, draw the items with a repeatable seed, "
                 "then enter your results to see whether the control can be relied on.",
         "meta": "Free audit sampling calculator: attribute sample sizes at 90, 95 or 99% confidence, re-performable "
-                "random selection with stratification, and an upper deviation limit. Runs in your browser.",
+                "random selection and an upper deviation limit.",
         "facts": ["Internal audit", "ITGC and SOX testing", "Attribute sampling", "Re-performable selection"],
         "privacy": "The population you load never leaves your browser, and nothing is sent to this site or anyone else.",
         "scripts": ["audit-sampling-data.js"],
@@ -55,13 +55,13 @@ TOOLS = [
         "slug": "control-crosswalk",
         "name": "Control Crosswalk Explorer",
         "title": "Test once, satisfy many.",
-        "seo_title": "Free Control Crosswalk: ISO 27001, SOC 2, NIST CSF 2.0 and CIS Controls",
+        "seo_title": "Free ISO 27001, SOC 2, NIST CSF & CIS Control Crosswalk",
         "short": "See what one control proves across ISO 27001, SOC 2, NIST CSF 2.0 and CIS Controls, translate a "
                  "requirement between frameworks, and test what breaks when evidence fails.",
         "lead": "A worked crosswalk for a fictional payments company: 41 common controls mapped to four frameworks. "
                 "Explore coverage, translate requirements, and see the blast radius of a failed test.",
-        "meta": "Free interactive control crosswalk across ISO/IEC 27001:2022, SOC 2, NIST CSF 2.0 and CIS Controls "
-                "v8.1. See coverage, map requirements between frameworks and test what-if failures.",
+        "meta": "Free control crosswalk across ISO 27001:2022, SOC 2, NIST CSF 2.0 and CIS Controls v8.1. Map "
+                "requirements between frameworks and see coverage gaps.",
         "facts": ["ISO/IEC 27001:2022", "SOC 2", "NIST CSF 2.0", "CIS Controls v8.1"],
         "privacy": "It uses built-in sample data and sends nothing to this site or anyone else.",
         "scripts": ["control-crosswalk-data.js"],
@@ -70,15 +70,14 @@ TOOLS = [
         "slug": "access-review",
         "name": "Access Review & SoD Analyzer",
         "title": "Who still has access, and who has too much.",
-        "seo_title": "Free User Access Review & Segregation of Duties (SoD) Analyzer",
+        "seo_title": "Free User Access Review & Segregation of Duties Analyzer",
         "short": "Match system access exports to your staff list. Find leavers who can still sign in, accounts "
                  "nobody owns, unused and admin access, and segregation-of-duties conflicts across systems.",
         "lead": "Load your staff list and access exports. In seconds you see who has left but can still sign in, "
                 "accounts nobody owns, unused and admin access, and people who can do both halves of a task that "
                 "should be split. Record decisions and export the evidence.",
-        "meta": "Free user access review and segregation of duties analyzer: leavers with active accounts, orphaned "
-                "and dormant accounts, privileged access and SoD conflicts across systems. Runs in your browser; "
-                "your files never leave your device.",
+        "meta": "Free user access review and SoD analyzer: leavers with active accounts, orphaned and dormant "
+                "accounts, admin access and conflicts. Files stay on your device.",
         "facts": ["User access reviews", "Segregation of duties", "ITGC and SOX", "Files stay on your device"],
         "privacy": "Your files are read in your browser and held in memory only; nothing is uploaded. Review "
                    "decisions are saved on this device so you can pick up where you left off.",
@@ -88,7 +87,7 @@ TOOLS = [
         "slug": "email-header-analyzer",
         "name": "Phishing Email Header Analyzer",
         "title": "Is this email really from who it says?",
-        "seo_title": "Free Phishing Email Header Analyzer: SPF, DKIM, DMARC Checker",
+        "seo_title": "Free Email Header Analyzer: SPF, DKIM & DMARC Checker",
         "short": "Paste a suspicious email's headers and see, in plain English, who really sent it, whether it "
                  "passed SPF, DKIM and DMARC, and the red flags that point to phishing.",
         "lead": "Paste the headers of a suspicious email. You get a plain-English verdict, the SPF, DKIM and DMARC "
@@ -119,7 +118,7 @@ TOOLS = [
         "slug": "breach-notification",
         "name": "Breach Notification Calculator",
         "title": "Do you have to report this breach?",
-        "seo_title": "Breach Notification Calculator: PIPEDA, Law 25, Alberta PIPA, PHIPA & GDPR",
+        "seo_title": "Free Breach Notification Calculator: GDPR, PIPEDA, Law 25",
         "short": "Answer a few questions about a privacy breach and see who you must notify under PIPEDA, Québec "
                  "Law 25, Alberta PIPA, Ontario PHIPA and the GDPR, by when, and what to include.",
         "lead": "Answer a few questions about a privacy breach. See which laws apply, whether the regulator and the "

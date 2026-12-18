@@ -1,5 +1,7 @@
 ---
 title: "Unlocking Cyber Resilience: A Closer Look at NIST Cybersecurity Framework 2.0"
+seo_title: "NIST Cybersecurity Framework 2.0: What Changed"
+description: "What changed in NIST CSF 2.0: the new Govern function, supply chain risk guidance, outcome-based measurement and alignment with ISO 27001."
 date: 2024-02-26
 tags: [Governance & Risk]
 summary: What changed in NIST CSF 2.0, from the new Govern function and supply chain risk guidance to outcome-focused measurement and better alignment with ISO 27001 and COBIT.

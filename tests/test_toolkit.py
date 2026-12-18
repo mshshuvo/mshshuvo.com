@@ -86,3 +86,14 @@ class ToolkitOrderTest(unittest.TestCase):
         self.assertTrue(all(p > 0 for p in positions))
         self.assertEqual(positions, sorted(positions))
 
+
+
+class SearchSnippetTest(unittest.TestCase):
+    def test_titles_and_descriptions_fit_google_results(self):
+        import insights
+        for t in toolkit.TOOLS:
+            self.assertLessEqual(len(t["seo_title"]), 60, t["slug"])
+            self.assertLessEqual(len(t["meta"]), 160, t["slug"])
+        for p in insights.load_posts():
+            self.assertLessEqual(len(p["seo_title"]), 60, p["slug"])
+            self.assertLessEqual(len(p["description"]), 160, p["slug"])
