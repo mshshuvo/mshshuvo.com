@@ -312,7 +312,7 @@ EXPERIENCE = [
      "points": ["Led 8 national cybersecurity projects, including cyber sensors at 17 critical infrastructure sites.",
                 "Delivered the national CIRT, its lab and the digital forensics lab.",
                 "Coordinated local stakeholders for NRD's national cybersecurity strategy work with Oxford's GCSCC.",
-                "Project-managed the VAPT of Bangladesh Bank's BACH-II, a separate project.",
+                "Project-managed the VAPT of Bangladesh Bank's BACH-II.",
                 "Ran the subsidiary's P&L, client acquisition and contract negotiation."],
      "tags": ["Programme leadership", "Strategy", "P&L"]},
     {"period": "Aug 2010 – Nov 2015", "role": "Technical Manager · Local Technical Expert & Trainer", "org": "Device Technologies · Verint Systems",
