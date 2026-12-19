@@ -449,3 +449,21 @@ button.tk-urgent { all: unset; box-sizing: border-box; cursor: pointer; display:
 .qr-steps li.qr-done::before { background: var(--color-primary); }
 @media (prefers-reduced-motion: no-preference) { .qr-steps li.qr-now::before { animation: qr-pulse 1.2s ease-in-out infinite; } }
 @keyframes qr-pulse { 50% { opacity: .3; } }
+
+/* AI System Risk Classifier */
+#ar-results { display: flex; flex-direction: column; gap: var(--s3); }
+#ar-results[hidden], #ar-wait[hidden] { display: none; }
+.ar-area { margin-top: 18px; }
+.ar-area legend { font-size: .95rem; }
+.tk-kpi__val.ar-kpi { font-size: 1.35rem; line-height: 1.2; }
+.ar-group + .ar-group { margin-top: 22px; }
+.ar-group h3 { margin: 0; font-size: 1.05rem; color: var(--color-heading); }
+.ar-when { margin: 2px 0 10px; font-size: .85rem; }
+.ar-obls { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ar-obls li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-background); }
+.ar-art { font: 500 .8rem var(--font-mono); color: var(--color-primary); padding-top: 2px; }
+.ar-iso { margin-top: 6px; }
+.ar-table { min-width: 560px; }
+.ar-ref { font-family: var(--font-mono); white-space: nowrap; }
+@media (max-width: 640px) { .ar-obls li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+@media print { #ar-form, .bn-about { display: none; } .ar-group { break-inside: avoid; } }

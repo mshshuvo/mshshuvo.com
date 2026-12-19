@@ -146,6 +146,21 @@ TOOLS = [
         "scripts": ["pq-readiness-data.js"],
         "live": True,
     },
+    {
+        "slug": "ai-risk-classifier",
+        "name": "AI System Risk Classifier",
+        "title": "Which EU AI Act risk category is your AI system in?",
+        "seo_title": "Free EU AI Act Risk Classifier with ISO 42001 Mapping",
+        "short": "Answer a few questions about an AI system and see its likely EU AI Act risk category, your obligations "
+                 "as provider or deployer, when they apply, and the ISO/IEC 42001 controls that help.",
+        "lead": "Answer a few questions about an AI system. See whether it is banned, high-risk, limited or minimal risk under "
+                "the EU AI Act as amended in 2026, what you must do and by when, and which ISO/IEC 42001 controls to put first.",
+        "meta": "Free EU AI Act risk classifier: is your AI system prohibited, high-risk or limited risk? Get your obligations, "
+                "2027 deadlines and ISO 42001 controls.",
+        "facts": ["EU AI Act + 2026 Omnibus", "Provider and deployer duties", "ISO/IEC 42001 mapping", "Nothing is uploaded"],
+        "privacy": "Everything you enter stays in your browser and is never sent or saved. Close the page and it's gone.",
+        "scripts": ["ai-risk-classifier-data.js"],
+    },
 ]
 BY_SLUG = {t["slug"]: t for t in TOOLS}
 # TOOLS is kept in the order tools were added; pages list them newest first.
