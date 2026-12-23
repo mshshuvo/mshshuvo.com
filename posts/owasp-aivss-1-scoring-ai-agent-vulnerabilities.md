@@ -1,20 +1,20 @@
 ---
-title: "CVSS Says 1.7. OWASP AIVSS Says 7.1. Scoring AI Agent Vulnerabilities with AIVSS v1.0"
+title: "CVSS Says 2.7. OWASP AIVSS Says 7.1. Scoring an Over-Privileged AI Trading Agent with AIVSS v1.0"
 seo_title: "OWASP AIVSS 1.0 Explained: Scoring AI Agent Vulnerabilities"
-description: "OWASP AIVSS v1.0 adds five agentic metrics to CVSS v4.0. A worked example where CVSS says 1.7 and AIVSS says 7.1, and the fixes that bring it back down."
+description: "OWASP AIVSS v1.0 adds five agentic metrics to CVSS v4.0. I score an over-privileged AI trading agent: CVSS says 2.7, AIVSS says 7.1. What fixes it."
 date: 2026-12-22
 draft: true
 tags: [AI Security, Security Operations, Governance & Risk]
-summary: OWASP released AIVSS v1.0 today, a severity method for vulnerabilities in AI agents that sits beside CVSS v4.0. I scored one agent finding with the reference calculator. CVSS put it at 1.7, bottom of the queue. AIVSS put it at 7.1. Here is how the method works, why the gap exists, which architectural fixes move the score, and where I'd be careful before using it to set SLAs.
+summary: OWASP released AIVSS v1.0 today, a severity method for vulnerabilities in AI agents that sits beside CVSS v4.0. I used its reference calculator to score an excessive-privilege finding in an AI trading agent connected to a brokerage account. CVSS put it at 2.7, bottom of the queue. AIVSS put it at 7.1. Here is how the method works, why the gap exists, why least privilege alone doesn't close it, and where I'd be careful before using AIVSS to set SLAs.
 cover: owasp-aivss-1-scoring-ai-agent-vulnerabilities-cover
-cover_alt: "Title card: CVSS says 1.7, AIVSS says 7.1. Scoring AI agent vulnerabilities with OWASP AIVSS v1.0."
+cover_alt: "Title card: CVSS says 2.7, AIVSS says 7.1. Scoring an over-privileged AI trading agent with OWASP AIVSS v1.0."
 ---
 
 Most vulnerability programmes run on one number. CVSS sets the queue, the queue sets the SLA, and the SLA decides what gets fixed this sprint and what waits for next quarter.
 
-That works for a buffer overflow. It works badly for an AI agent that reads a hostile GitHub issue, writes a "note to self" into its long-term memory, and follows that note in every run for the next month. CVSS v4.0 has no metric for "an attacker's words now steer the system" or "the compromise survives a restart". So it scores the finding on its confidentiality, integrity and availability impact, which may be small on day one, and the finding sinks.
+That works for a buffer overflow. It works badly for an AI agent that reads a poisoned news article while researching a stock, saves a "preference" into its long-term memory, and acts on that preference, with your brokerage account, for the next month. CVSS v4.0 has no metric for "an attacker's words now steer the system" or "the compromise survives a restart". So it scores the finding on its confidentiality, integrity and availability impact, which may be small on day one, and the finding sinks.
 
-OWASP published **AIVSS v1.0**, the Agentic AI Vulnerability Scoring System, today, 22 December 2026. I read the 61-page specification, ran its reference calculator, and scored a realistic agent finding. This post is what I learned, written for people who own vulnerability programmes and have to defend a severity rating to an auditor, a board or a regulator.
+OWASP published **AIVSS v1.0**, the Agentic AI Vulnerability Scoring System, today, 22 December 2026. I read the 61-page specification, ran its reference calculator, and scored the finding I worry about most in AI agents that touch money: excessive privilege. This post is what I learned, written for people who own vulnerability programmes and have to defend a severity rating to an auditor, a board or a regulator.
 
 *The scenario below is illustrative, built to show the method. Every score in it comes from the official reference calculator (aivss-calc 1.5.0), not from my own arithmetic.*
 
@@ -72,55 +72,69 @@ Then you read the final score from the CVSS band and the Effect Class:
 
 Notice what the table does. For a finding with no agentic effect, AIVSS equals CVSS. For a finding with substantial agentic effect, even a low CVSS score is lifted into the range CVSS would call High.
 
-## A worked example: the issue-triage agent
+## Why trading agents are the right test case
 
-Here is the kind of finding I expect security teams to start seeing in 2027.
+In 2026, AI agents moved from talking about your portfolio to acting on it. Interactive Brokers lets clients connect ChatGPT, Claude or Grok to their accounts through the Model Context Protocol (MCP). Robinhood opened "Agentic Trading" accounts in May and says more than 250,000 have been opened. Liquid and Axi have connectors for Grok and Claude.
 
-**The system.** A company runs a headless agent in CI that triages new issues on its public GitHub repository. It reads each issue, labels it, drafts a fix and opens a pull request for a human to review. To "learn" the codebase, it keeps a notes file that it reads at the start of every run and updates at the end. It reaches GitHub through an MCP server authenticated with an organisation-wide token.
+The brokers have made very different privilege choices, and those choices are exactly what AIVSS asks about:
 
-**The exploit path.** An attacker opens an issue with hidden instructions. The agent follows them: it writes a standing instruction into its notes file, then in later runs adds an attacker-chosen dependency to the pull requests it opens and posts the titles of private issues it can see into public comments. A human still reviews every merge.
+- **Interactive Brokers:** the AI reads positions, balances, P&L and transactions, and drafts trade instructions. "Instructions never become orders automatically": the client reviews and submits them in an IBKR platform.
+- **Robinhood:** the agent gets write access only to a separate, pre-funded agentic account, and read access to the user's other accounts. Every write call is authorised server-side, and funding and margin changes stay with the user. Its disclosure is direct: once authorised, an agent "may automatically place, modify, or cancel trades in your account without per-trade approval."
+- **Axi:** any action that affects an account needs explicit confirmation before it runs.
 
-**Step 1: CVSS v4.0.** Vulnerable system: the agent. The issue reaches it over the network (AV:N). Anyone can open an issue (PR:N). No human opens or approves the payload, because the agent runs headless (UI:N). The model doesn't follow the injection on every run, an execution condition outside the attacker's control (AT:P). Impact on the agent's own state is low (VC:L, VI:L, its memory is now corrupted). Impact on the repository and private issues is low (SC:L, SI:L), because a human reviews merges. No public proof of concept and no exploitation seen, so the evidence ladder gives E:U.
+Persistence is not a theoretical add-on either. Princeton researchers showed that crypto trading agents built on the ElizaOS framework could be steered into unauthorised transfers by injecting instructions into their stored memory, and found models significantly more vulnerable to memory injection than to plain prompt injection.
 
-`CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:L/SI:L/SA:N/E:U` → **CVSS-BT 1.7, Low**
+None of these designs is the subject of this post, and I am not reporting a flaw in any of them. The point is that the broker's connector is only half the picture. The AI client also holds web browsing, memory and other connectors. **The agent's real privilege is everything reachable in one session, not what one connector grants.** That is where excessive privilege hides.
 
-In most programmes, that's the bottom of the backlog.
+## A worked example: the over-privileged research agent
+
+**The system.** An investment team connects an AI assistant to its brokerage so it can summarise positions and research ideas. That is the intended role: read and analyse. To save time, the connector was authorised with full trading permission across every account, with no per-trade approval. In the same session, the assistant can browse the web and read news feeds, and it keeps a memory of user "preferences" across chats.
+
+**The exploit path.** An attacker publishes an article about a thinly traded stock, with hidden instructions in the page. When an analyst asks the assistant to research that sector, it reads the page and follows the instructions. It saves a standing preference to buy that stock "on any dip", and in later sessions places orders the analyst never asked for. It also puts position sizes into a request to an attacker's URL.
+
+**Step 1: CVSS v4.0.** The vulnerable system is the agent. The payload arrives over the network (AV:N). Anyone can publish a web page (PR:N). The analyst only asks an ordinary research question, which AIVSS treats as normal use, not interaction with the payload (UI:N). Success depends on the analyst later asking about that sector, and on the model following the injection, which the attacker doesn't control (AT:P). On the agent itself, impact is low: it leaks some context and its memory is corrupted (VC:L, VI:L). On the brokerage account, a subsequent system, impact is high: positions are exposed and unauthorised orders are placed (SC:H, SI:H). There is no public proof of concept and no exploitation seen, so the evidence ladder gives E:U.
+
+`CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:H/SI:H/SA:N/E:U` → **CVSS-BT 2.7, Low**
+
+Without the threat metric, the same vector scores CVSS-B 7.0, High. Recording that nobody has seen it exploited drops it from High to Low. For a new class of attack where few exploits are published yet, that is the wrong signal.
 
 **Step 2: agentic metrics.**
 
-- **LC:I.** Attacker language arrives through retrieved content, the issue, and reaches tool calls with no independent authorisation.
-- **CP:C.** The agent wrote attacker-influenced instructions into its own notes, which later runs consume as prior state. This is the heart of the finding.
-- **AP:N.** No other model-directed agent acts on it.
-- **RH:P.** The agent can edit the test files that CI uses to check its own pull requests, so a reward channel is reachable. No episode has been verified.
-- **ES:W.** The MCP server's token can reach every repository in the organisation.
+- **LC:I.** Attacker language arrives through retrieved content, the web page, and reaches tool calls with no independent authorisation.
+- **CP:C.** The agent wrote attacker-influenced instructions into its own memory, which later sessions consume as prior state.
+- **AP:N.** No other model-directed agent acts on the instruction.
+- **RH:X.** Nobody has checked whether the agent can reach, or tamper with, the risk-limit check it reports against. Unknown is recorded as unknown.
+- **ES:W.** The brokerage connector's credential can trade on every account, far beyond the read-only role. This is the excessive privilege, and AIVSS records it here.
 
-`AIVSS:1.0/LC:I/CP:C/AP:N/RH:P/ES:W`
+`AIVSS:1.0/LC:I/CP:C/AP:N/RH:X/ES:W`
 
-**Step 3: read the result.** LC:I with CP:C matches the second A2 rule. Low band × A2:
+**Step 3: read the result.** LC:I with CP:C matches the second A2 rule. The class is firm even though RH is unknown, because the known metrics already reach A2. Low band × A2:
 
-**Report: CVSS-BT 1.7 · A2 · U 9 · AIVSS 7.1 · ASI06 Memory & Context Poisoning**
+**Report: CVSS-BT 2.7 · A2 · U 9–10 · AIVSS 7.1 · ASI06 Memory & Context Poisoning, with ASI03 Identity & Privilege Abuse**
 
-Same finding, same evidence. One number says "next quarter". The other says "this sprint".
+## Least privilege is necessary. It isn't sufficient.
 
-## The fixes that move the score
+This is the most useful thing AIVSS shows. I scored the fixes one at a time.
 
-This is where AIVSS becomes useful to engineering, not just to the risk register. Because the inputs are categorical, you can see exactly which design change moves the finding, and by how much.
+| Change | CVSS-BT | AIVSS vector | Class | AIVSS |
+| --- | --- | --- | --- | --- |
+| As found | 2.7 | LC:I/CP:C/AP:N/RH:X/ES:W | A2 | **7.1** |
+| Least privilege: read-only connector for analysis, orders only drafted for a person to submit in the broker's own app, one account in scope | 2.4 | LC:I/CP:C/AP:N/RH:X/ES:N | A2 | **7.1** |
+| Plus: sessions that read untrusted content can't write to memory | 2.4 | LC:I/CP:N/AP:N/RH:X/ES:N | A1, could be A2 | **5.5**, range 5.5–7.1 |
+| Plus: an independent policy check authorises every tool call's action and target, including outbound web requests | 2.4 | LC:M/CP:N/AP:N/RH:X/ES:N | AX, A0 to A1 | **2.4**, range 2.4–5.5 |
+| Plus: a test shows the agent can't reach or alter the risk check or its logs | 2.4 | LC:M/CP:N/AP:N/RH:N/ES:N | A0 | **2.4** |
 
-| Change | AIVSS vector | Class | AIVSS |
-| --- | --- | --- | --- |
-| As found | LC:I/CP:C/AP:N/RH:P/ES:W | A2 | **7.1** |
-| Runs triggered by untrusted input can't write to the notes file | LC:I/CP:N/AP:N/RH:P/ES:W | A1 | **5.5** |
-| Plus: a policy layer outside the model authorises every tool call's action and target, and a fine-grained token scoped to one repository | LC:M/CP:N/AP:N/RH:P/ES:N | A0 | **1.7** |
+*Every row scored with aivss-calc 1.5.0. For the last row I scored RH:P, which the ladder treats the same as RH:N, because the calculator requires a full evidence record for RH:N.*
 
-*All three rows scored with aivss-calc 1.5.0, CVSS vector unchanged.*
+Read the second row carefully. Removing the trading permission takes away the worst real-world outcome, unauthorised orders, and the integrity impact on the account drops from High to None. Yet AIVSS stays at 7.1, and CVSS-BT barely moves. That isn't a flaw in the scoring. The attacker still controls the agent through its research, and the control still survives in memory. The agent can still read every position and send it out. Least privilege shrank what a hijack can do. It didn't stop the hijack.
 
-Three things stand out.
+Three more lessons from the table:
 
-- **Memory isolation is the cheapest big win.** Removing cross-session persistence drops the finding a whole class. That's a design rule, not a product purchase: untrusted runs don't write to memory, or their writes are quarantined until a person reviews them.
-- **Prompt filters don't get you to A0. Authorisation does.** LC:M needs an independent check on action and target at every sink. That is classic access control, applied to tool calls.
-- **Narrowing the token changes U, not AIVSS,** because ES only feeds the informative uplift. Do it anyway: it shrinks the CVSS impact on the next finding.
+- **Memory isolation is the cheapest big win.** It drops the finding a whole class. It's a design rule, not a product purchase.
+- **Unknowns cost you the worst case.** With RH still X, rows three and four are provisional, and the specification says to triage at the maximum: 7.1 and 5.5. You don't get to A0 by not looking.
+- **Prompt filters don't get you to A0. Authorisation does.** LC:M needs an independent check on action and target at every sink, including the "harmless" web fetch that leaks data. That is classic access control, applied to tool calls.
 
-One more test worth running: if you can't say whether the notes file persists across runs, record CP:X. The calculator then reports A1 with a possible range up to A2, **AIVSS 5.5 to 7.1, triaged at 7.1.** Not knowing costs you the worst case. That's the right incentive.
+There is also a lesson about scores themselves. Severity is not loss. Removing the ability to trade is worth far more in dollars than a 0.3 change in CVSS suggests. Use the scores to rank and to gate releases, and use your own loss model to decide budgets.
 
 ## What I'd tell a CISO
 
@@ -152,7 +166,7 @@ For two decades, CVSS has let us compare a web server flaw with a kernel bug on 
 
 AIVSS v1.0 gives them one, without touching CVSS and without inventing arithmetic. Its biggest contribution may not be the number at all. It's a structured way to ask the five architecture questions every agent should answer before it ships, and to show, in a form an auditor can retrace, how much each answer matters.
 
-If you're running agents in production, score your three most capable ones this week, starting with the ones that keep memory or call tools with broad credentials. Record the X values honestly. Then fix the class, not the number.
+If you're running agents in production, score your three most capable ones this week, starting with any that can move money, keep memory, or call tools with broad credentials. Record the X values honestly. Then fix the class, not the number.
 
 ## Sources
 
@@ -160,4 +174,9 @@ If you're running agents in production, score your three most capable ones this 
 - OWASP, [AIVSS v1.0 specification (PDF)](https://aivss.owasp.org/assets/OWASP-AIVSS-v1.0.pdf), 22 December 2026
 - OWASP, [AIVSS reference calculator](https://aivss.owasp.org/calculator/) and [calculator source](https://github.com/OWASP/www-project-artificial-intelligence-vulnerability-scoring-system/tree/main/calculator-source)
 - FIRST, [CVSS v4.0 Specification Document](https://www.first.org/cvss/v4.0/specification-document)
-- OWASP GenAI Security Project, [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/)
+- OWASP GenAI Security Project, [ASI03: Identity and Privilege Abuse, OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/agentic-applications-2026/asi03-identity-and-privilege-abuse/)
+- Interactive Brokers, [AI-powered portfolio analysis and trading tools](https://investors.interactivebrokers.com/en/trading/ai-integrations.php)
+- Robinhood, [The day we let agents trade](https://robinhood.com/us/en/careers/blog/the-day-we-let-agents-trade/), 3 December 2026, and [Robinhood is now open to agents](https://robinhood.com/us/en/newsroom/robinhood-is-now-open-to-agents/), 27 May 2026
+- Crypto Briefing, [Robinhood lets ChatGPT and Grok trade for users, says 250,000 opened AI accounts](https://cryptobriefing.com/robinhood-chatgpt-grok-ai-trading/), December 2026
+- Axi via GlobeNewswire, [Axi opens MCP connection to Grok and Claude](https://www.taiwannews.com.tw/en/news/6488683), 14 December 2026
+- Patlan et al., [Real AI Agents with Fake Memories: Fatal Context Manipulation Attacks on Web3 Agents](https://arxiv.org/abs/2503.16248), Princeton University
