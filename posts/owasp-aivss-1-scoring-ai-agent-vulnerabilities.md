@@ -3,7 +3,6 @@ title: "CVSS Says 2.7. OWASP AIVSS Says 7.1. Scoring an Over-Privileged AI Tradi
 seo_title: "OWASP AIVSS 1.0 Explained: Scoring AI Agent Vulnerabilities"
 description: "OWASP AIVSS v1.0 adds five agentic metrics to CVSS v4.0. I score an over-privileged AI trading agent: CVSS says 2.7, AIVSS says 7.1. What fixes it."
 date: 2026-12-22
-draft: true
 tags: [AI Security, Security Operations, Governance & Risk]
 summary: OWASP released AIVSS v1.0 today, a severity score for AI agent vulnerabilities that sits beside CVSS. I scored an over-privileged AI trading agent with the official calculator. CVSS said 2.7. AIVSS said 7.1. Removing the agent's trading permission didn't change that. Here's why, and what does.
 cover: owasp-aivss-1-scoring-ai-agent-vulnerabilities-cover
