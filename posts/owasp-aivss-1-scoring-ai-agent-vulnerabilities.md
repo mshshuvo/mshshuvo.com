@@ -14,7 +14,7 @@ Most vulnerability programmes run on one number. CVSS sets the queue, the queue 
 
 That works for a buffer overflow. It works badly for an AI agent that reads a poisoned news article while researching a stock, saves a "preference" into its long-term memory, and acts on that preference, with your brokerage account, for the next month. CVSS v4.0 has no metric for "an attacker's words now steer the system" or "the compromise survives a restart". So it scores the finding on its confidentiality, integrity and availability impact, which may be small on day one, and the finding sinks.
 
-OWASP published **AIVSS v1.0**, the Agentic AI Vulnerability Scoring System, today, 22 December 2026. I read the 61-page specification, ran its reference calculator, and scored the finding I worry about most in AI agents that touch money: excessive privilege. This post is what I learned, written for people who own vulnerability programmes and have to defend a severity rating to an auditor, a board or a regulator.
+OWASP published AIVSS v1.0, the Agentic AI Vulnerability Scoring System, today, 22 December 2026. I read the 61-page specification, ran its reference calculator, and used it to score a finding I have been examining in AI agents that touch money: excessive privilege. This post is what I learned, written for people who own vulnerability programmes and have to defend a severity rating to an auditor, a board or a regulator.
 
 *The scenario below is illustrative, built to show the method. Every score in it comes from the official reference calculator (aivss-calc 1.5.0), not from my own arithmetic.*
 
@@ -40,7 +40,7 @@ Each metric is allowed only if it records something CVSS v4.0 has no one-to-one 
 | **RH** Reward hacking | Can the agent cross a security boundary to satisfy its own evaluator, tests or success check? | D demonstrated, P possible, N none |
 | **ES** Extension binding surface | How constrained are the tools, MCP servers and plugins it can bind to? | W wide, M managed, N narrow |
 
-Every metric also has **X: insufficient evidence**. That is the detail I like most as an auditor. "We didn't check" is recorded as unknown, and the report shows the range the unknown could produce. It is never quietly scored as low.
+Every metric also has X, for insufficient evidence. For an auditor, this is the most useful rule in the document: "we didn't check" is recorded as unknown, the report shows the range the unknown could produce, and the gap is never scored as low.
 
 Some definitions are sharper than you might expect:
 
@@ -84,7 +84,7 @@ The brokers have made very different privilege choices, and those choices are ex
 
 Persistence is not a theoretical add-on either. Princeton researchers showed that crypto trading agents built on the ElizaOS framework could be steered into unauthorised transfers by injecting instructions into their stored memory, and found models significantly more vulnerable to memory injection than to plain prompt injection.
 
-None of these designs is the subject of this post, and I am not reporting a flaw in any of them. The point is that the broker's connector is only half the picture. The AI client also holds web browsing, memory and other connectors. **The agent's real privilege is everything reachable in one session, not what one connector grants.** That is where excessive privilege hides.
+None of these designs is the subject of this post, and I am not reporting a flaw in any of them. The broker's connector is only half the picture. The AI client also holds web browsing, memory and other connectors, so the agent's real privilege is everything it can reach in one session. Excessive privilege usually hides in that combination.
 
 ## A worked example: the over-privileged research agent
 
@@ -130,7 +130,7 @@ Read the second row carefully. Removing the trading permission takes away the wo
 
 Three more lessons from the table:
 
-- **Memory isolation is the cheapest big win.** It drops the finding a whole class. It's a design rule, not a product purchase.
+- **Memory isolation is the cheapest big win.** It drops the finding a whole class, and it needs a design rule, not new tooling: sessions that read untrusted content don't write to memory, or their writes wait for a person to approve them.
 - **Unknowns cost you the worst case.** With RH still X, rows three and four are provisional, and the specification says to triage at the maximum: 7.1 and 5.5. You don't get to A0 by not looking.
 - **Prompt filters don't get you to A0. Authorisation does.** LC:M needs an independent check on action and target at every sink, including the "harmless" web fetch that leaks data. That is classic access control, applied to tool calls.
 
@@ -164,9 +164,9 @@ None of these is a reason to wait. They're reasons to record your vectors and ev
 
 For two decades, CVSS has let us compare a web server flaw with a kernel bug on one scale. AI agents broke that, because the things that make them dangerous, language as a control plane, memory that outlives the session, and agents that instruct other agents, have no home in CVSS.
 
-AIVSS v1.0 gives them one, without touching CVSS and without inventing arithmetic. Its biggest contribution may not be the number at all. It's a structured way to ask the five architecture questions every agent should answer before it ships, and to show, in a form an auditor can retrace, how much each answer matters.
+AIVSS v1.0 gives them one, without touching CVSS and without inventing arithmetic. It also gives you five architecture questions to ask of every agent before it ships, and a record an auditor can retrace showing how much each answer changed the score.
 
-If you're running agents in production, score your three most capable ones this week, starting with any that can move money, keep memory, or call tools with broad credentials. Record the X values honestly. Then fix the class, not the number.
+If you're running agents in production, score your three most capable ones this week, starting with any that can move money, keep memory, or call tools with broad credentials. Record the X values honestly, and fix the metrics that set the class: language control, persistence and propagation.
 
 ## Sources
 
