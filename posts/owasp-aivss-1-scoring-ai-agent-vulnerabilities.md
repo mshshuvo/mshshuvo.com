@@ -4,7 +4,7 @@ seo_title: "OWASP AIVSS 1.0 Explained: Scoring AI Agent Vulnerabilities"
 description: "OWASP AIVSS v1.0 adds five agentic metrics to CVSS v4.0. I score an over-privileged AI trading agent: CVSS says 2.7, AIVSS says 7.1. What fixes it."
 date: 2026-12-22
 tags: [AI Security, Security Operations, Governance & Risk]
-summary: OWASP released AIVSS v1.0 today, a severity score for AI agent vulnerabilities that sits beside CVSS. I scored an over-privileged AI trading agent with the official calculator. CVSS said 2.7. AIVSS said 7.1. Removing the agent's trading permission didn't change that. Here's why, and what does.
+summary: OWASP released AIVSS v1.0 today, a severity score for AI agent vulnerabilities that sits beside CVSS. Run an over-privileged AI trading agent through the official calculator and CVSS says 2.7 while AIVSS says 7.1. Removing the agent's trading permission didn't change that. Here's why, and what does.
 cover: owasp-aivss-1-scoring-ai-agent-vulnerabilities-cover
 cover_alt: "Title card: CVSS says 2.7, AIVSS says 7.1. Scoring an over-privileged AI trading agent with OWASP AIVSS v1.0."
 ---
@@ -15,7 +15,7 @@ While researching a stock, it reads a news page with hidden instructions. It sav
 
 CVSS v4.0 scores that finding **2.7, Low**. Bottom of the backlog.
 
-OWASP's new **AIVSS v1.0**, released today, scores it **7.1**. I ran both with the official calculators. Here's why they disagree, and why least privilege alone doesn't close the gap.
+OWASP's new **AIVSS v1.0**, released today, scores it **7.1**. Both scores come from the official calculators. Here's why they disagree, and why least privilege alone doesn't close the gap.
 
 ## What AIVSS adds
 
@@ -63,7 +63,7 @@ Language control plus cross-session persistence is A2. Low band × A2 = **7.1**.
 
 ## The fix that didn't move the score
 
-I scored each fix with the calculator.
+Here is each fix, scored with OWASP's reference calculator.
 
 | Fix | CVSS-BT | Class | AIVSS |
 | --- | --- | --- | --- |
